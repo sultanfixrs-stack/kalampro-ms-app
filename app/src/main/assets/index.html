@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KalamPro — Belajar Kosakata Bahasa Arab Kontekstual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              arabic: ['"Noto Naskh Arabic"', '"Amiri"', 'serif'],
+              amiri: ['"Amiri"', 'serif'],
+            },
+            colors: {
+              emerald: {
+                50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0',
+                500: '#10b981', 600: '#059669', 700: '#047857',
+                800: '#065f46', 900: '#064e3b', 950: '#022c22',
+              },
+              amber: {
+                50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a',
+                400: '#fbbf24', 500: '#f59e0b', 600: '#d97706', 700: '#b45309',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; background: #f8fafc; font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; color: #1e293b; }
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-track { background: transparent; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(16, 185, 129, 0.25); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .arabic-text { font-family: 'Noto Naskh Arabic', 'Amiri', serif; direction: rtl; line-height: 1.85; }
+    .arabic-display { font-family: 'Amiri', 'Noto Naskh Arabic', serif; direction: rtl; line-height: 1.65; }
+    .bg-islamic-pattern {
+      background-color: #064e3b;
+      background-image: radial-gradient(rgba(251, 191, 36, 0.14) 1px, transparent 1px),
+                        radial-gradient(rgba(251, 191, 36, 0.08) 1px, #064e3b 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+    @keyframes pulseAudio { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+    .audio-playing { animation: pulseAudio 0.8s infinite ease-in-out; }
+    @keyframes eqBar { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+    .eq-bar-1 { animation: eqBar 0.55s infinite ease-in-out; }
+    .eq-bar-2 { animation: eqBar 0.55s infinite ease-in-out 0.15s; }
+    .eq-bar-3 { animation: eqBar 0.55s infinite ease-in-out 0.3s; }
+    @keyframes slideUp { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    .animate-slide-up { animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+    .animate-fade-in { animation: fadeIn 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 selection:bg-emerald-200 selection:text-emerald-900">
+
+  <div class="relative w-full min-h-screen flex flex-col bg-slate-50">
+
+    <!-- Toast Notification -->
+    <div id="toast-banner" class="hidden fixed top-3 left-3 right-3 z-50 bg-slate-900/95 text-white px-4 py-3 rounded-2xl shadow-xl border border-white/10 text-xs font-medium flex items-center gap-2.5 animate-fade-in">
+      <span id="toast-icon" class="text-base">✨</span>
+      <span id="toast-msg" class="flex-1 leading-snug">Mesej pemberitahuan</span>
+    </div>
+
+    <!-- Main Viewport -->
+    <main id="app-viewport" class="flex-1 overflow-y-auto phone-scroll relative bg-slate-50 pb-24"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 pt-2 pb-3 flex items-center justify-around z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
+      <button onclick="navigateTo('home')" data-nav="home" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all text-emerald-700">
+        <div class="nav-pill px-4 py-1 rounded-full bg-emerald-100 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <span class="text-[11px] font-bold">Utama</span>
+      </button>
+
+      <button onclick="navigateTo('quiz')" data-nav="quiz" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all text-slate-500">
+        <div class="nav-pill px-4 py-1 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <span class="text-[11px] font-semibold">Latihan</span>
+      </button>
+
+      <button onclick="navigateTo('dictionary')" data-nav="dictionary" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all text-slate-500">
+        <div class="nav-pill px-4 py-1 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        </div>
+        <span class="text-[11px] font-semibold">Kamus</span>
+      </button>
+
+      <button onclick="navigateTo('pro')" data-nav="pro" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl transition-all text-slate-500 relative">
+        <div class="nav-pill px-4 py-1 rounded-full transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+        </div>
+        <span id="nav-pro-label" class="text-[11px] font-semibold">Naik Taraf Pro</span>
+        <span id="nav-pro-dot" class="absolute top-1 right-4 w-2 h-2 rounded-full bg-amber-500"></span>
+      </button>
+    </nav>
+
+    <!-- Google Play In-App Billing Bottom Sheet -->
+    <div id="gplay-modal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-[2px] flex flex-col justify-end">
+      <div class="bg-white rounded-t-3xl p-5 shadow-2xl animate-slide-up border-t border-slate-200 max-w-lg mx-auto w-full">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l.1.1 9.2-9.2v-.2L3.7 2.3l-.1.1z"/>
+              <path fill="#34A853" d="M16 15.5l-3.1-3.1v-.2L16 9.1l.1.1 3.6 2.1c1 .6 1 1.5 0 2.1l-3.6 2-.1.1z"/>
+              <path fill="#FBBC05" d="M16.1 15.4L12.9 12.2 3.6 21.5c.3.4.9.4 1.6 0l10.9-6.1z"/>
+              <path fill="#EA4335" d="M16.1 9.2L5.2 3.1c-.7-.4-1.3-.4-1.6 0l9.3 9.3 3.2-3.2z"/>
+            </svg>
+            <span class="font-bold text-slate-700 text-sm tracking-tight">Google Play</span>
+          </div>
+          <button onclick="closeGPlayModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div class="py-4 flex items-start justify-between gap-3 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-800 text-amber-300 flex items-center justify-center font-arabic text-2xl font-bold shadow-sm border border-emerald-700">كـ</div>
+            <div>
+              <h4 id="gplay-plan-title" class="font-bold text-slate-900 text-sm">KalamPro Tahunan (400+ Kosakata)</h4>
+              <p class="text-xs text-slate-500">KalamPro EdTech • Langganan</p>
+              <span class="inline-block mt-1 text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">Percuma 7 hari pertama</span>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div id="gplay-price" class="font-extrabold text-slate-900 text-sm">RM 29.90</div>
+            <div id="gplay-period" class="text-[11px] text-slate-500">/tahun</div>
+          </div>
+        </div>
+
+        <div class="py-3 text-xs text-slate-600 space-y-1.5 border-b border-slate-100">
+          <div class="flex justify-between">
+            <span>Bermula hari ini</span>
+            <span class="font-semibold text-emerald-700">RM 0 (Percubaan 7 hari)</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Caj seterusnya (7 hari lagi)</span>
+            <span class="font-semibold text-slate-800" id="gplay-next-charge">RM 29.90/tahun</span>
+          </div>
+          <p class="text-[11px] text-slate-400 pt-1 leading-relaxed">
+            Batal pada bila-bila masa di Langganan Google Play sebelum tempoh percubaan tamat untuk mengelakkan caj.
+          </p>
+        </div>
+
+        <div class="py-3">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kaedah Pembayaran</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="selectPaymentMethod('Touch \'n Go')" id="pay-Touch 'n Go'" class="pay-method-btn border-2 border-emerald-600 bg-emerald-50/70 rounded-xl p-2 flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-xs font-extrabold text-sky-600">TNG eWallet</span>
+              <span class="text-[10px] text-slate-500">Bersambung</span>
+            </button>
+            <button onclick="selectPaymentMethod('GrabPay')" id="pay-GrabPay" class="pay-method-btn border border-slate-200 bg-white rounded-xl p-2 flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-xs font-extrabold text-emerald-600">GrabPay</span>
+              <span class="text-[10px] text-slate-500">E-Dompet</span>
+            </button>
+            <button onclick="selectPaymentMethod('Bil Telco')" id="pay-Bil Telco" class="pay-method-btn border border-slate-200 bg-white rounded-xl p-2 flex flex-col items-center justify-center gap-1 transition">
+              <span class="text-xs font-extrabold text-red-600">Bil Telco</span>
+              <span class="text-[10px] text-slate-500">Pengendali</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="gplay-confirm-btn" onclick="completeGPlayPurchase()" class="w-full mt-2 bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-full shadow-lg shadow-emerald-700/25 transition flex items-center justify-center gap-2 text-sm">
+          <span>Langgan dengan <span id="selected-pay-label">Touch 'n Go</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Inline SVG illustrations for each vocabulary category
+    const SVG_ICONS = {
+      search: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#FEF3C7"/><rect x="28" y="68" width="64" height="28" rx="6" fill="#D97706"/><rect x="34" y="62" width="52" height="12" rx="3" fill="#F59E0B"/><circle cx="56" cy="48" r="18" fill="#FFFFFF" stroke="#065F46" stroke-width="5"/><line x1="69" y1="61" x2="85" y2="77" stroke="#065F46" stroke-width="6" stroke-linecap="round"/><path d="M50 45 L55 50 L64 41" stroke="#10B981" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`,
+      travel: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#D1FAE5"/><path d="M25 85 Q60 72 95 85" stroke="#059669" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="44" y="34" width="32" height="36" rx="4" fill="#065F46"/><polygon points="38,36 60,18 82,36" fill="#F59E0B"/><rect x="54" y="52" width="12" height="18" rx="2" fill="#FEF3C7"/></svg>`,
+      study: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#E0F2FE"/><rect x="32" y="28" width="44" height="58" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="3"/><line x1="40" y1="42" x2="68" y2="42" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="54" x2="64" y2="54" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><line x1="40" y1="66" x2="56" y2="66" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><path d="M68 74 L88 54 L94 60 L74 80 L65 83 Z" fill="#F59E0B"/></svg>`,
+      daily: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#ECFDF5"/><rect x="35" y="46" width="50" height="12" rx="4" fill="#065F46"/><rect x="40" y="58" width="8" height="30" rx="2" fill="#047857"/><rect x="72" y="58" width="8" height="30" rx="2" fill="#047857"/><rect x="42" y="28" width="36" height="18" rx="4" fill="#F59E0B"/></svg>`,
+      social: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#EDE9FE"/><rect x="30" y="32" width="60" height="44" rx="14" fill="#7C3AED"/><polygon points="44,76 56,76 42,90" fill="#7C3AED"/><text x="60" y="63" text-anchor="middle" fill="#FFFFFF" font-size="30" font-weight="bold">؟</text></svg>`,
+      emotion: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#FCE7F3"/><path d="M60 88 C60 88 28 66 28 45 C28 34 37 26 47 26 C53 26 58 30 60 35 C62 30 67 26 73 26 C83 26 92 34 92 45 C92 66 60 88 60 88 Z" fill="#EC4899"/></svg>`,
+      trophy: `<svg viewBox="0 0 120 120" class="w-20 h-20 mx-auto"><circle cx="60" cy="60" r="52" fill="#FEF3C7"/><path d="M42 32 H78 V52 C78 64 68 72 60 72 C52 72 42 64 42 52 Z" fill="#F59E0B"/><rect x="55" y="72" width="10" height="14" fill="#D97706"/><rect x="44" y="84" width="32" height="8" rx="3" fill="#92400E"/></svg>`
+    };
+
+    // Dhamir pronoun metadata (Bahasa Melayu labels)
+    const DHAMIR_META = {
+      ana:   { dhamirFull: 'أَنَا',  dhamirPlain: 'أنا',  dhamirMs: 'Saya' },
+      anta:  { dhamirFull: 'أَنْتَ', dhamirPlain: 'أنت', dhamirMs: 'Kamu (L)' },
+      anti:  { dhamirFull: 'أَنْتِ', dhamirPlain: 'أنت', dhamirMs: 'Kamu (P)' },
+      huwa:  { dhamirFull: 'هُوَ',   dhamirPlain: 'هو',   dhamirMs: 'Dia (L)' },
+      hiya:  { dhamirFull: 'هِيَ',   dhamirPlain: 'هي',   dhamirMs: 'Dia (P)' },
+      nahnu: { dhamirFull: 'نَحْنُ', dhamirPlain: 'نحن', dhamirMs: 'Kami' }
+    };
+
+    // Strip Arabic diacritics (harakat) for toggleable display and search
+    function stripHarakat(text) { return text.replace(/[\u064B-\u065F\u0670]/g, ''); }
+
+    // Normalize raw vocabulary entry into a full object with 6 conjugations
+    function buildVocabEntry(raw) {
+      const conjugations = {};
+      Object.keys(DHAMIR_META).forEach(key => {
+        const meta = DHAMIR_META[key];
+        const [verbFull, restFull, translit, ms] = raw.conj[key];
+        const sentenceFull = `${meta.dhamirFull} ${verbFull} ${restFull}`;
+        conjugations[key] = {
+          dhamirFull: meta.dhamirFull, dhamirPlain: meta.dhamirPlain, dhamirMs: meta.dhamirMs,
+          verbFull, verbPlain: stripHarakat(verbFull),
+          sentenceFull, sentencePlain: stripHarakat(sentenceFull),
+          translit, ms
+        };
+      });
+      return {
+        id: raw.id, isPro: raw.isPro, filterTag: raw.filterTag, category: raw.category,
+        arabicFull: raw.arabicFull, arabicPlain: stripHarakat(raw.arabicFull),
+        transliteration: raw.transliteration, meaning: raw.meaning,
+        particleFull: raw.particleFull, particlePlain: stripHarakat(raw.particleFull),
+        particleMeaning: raw.particleMeaning, formulaRule: raw.formulaRule,
+        wrongExampleFull: raw.wrongExampleFull, rightExampleFull: raw.rightExampleFull,
+        illustration: SVG_ICONS[raw.icon] || SVG_ICONS.study,
+        conjugations, quiz: raw.quiz
+      };
+    }
+
+    const RAW_VOCAB_LIST = [
+      { id: 'bahatha', isPro: false, filterTag: 'Harian', category: 'Aktiviti Harian', icon: 'search',
+        arabicFull: 'بَحَثَ', transliteration: 'Bahatsa', meaning: 'Mencari',
+        particleFull: 'عَنْ', particleMeaning: 'tentang / akan (wajib diganding)',
+        formulaRule: 'Kata kerja بَحَثَ (mencari) TIDAK BOLEH terus bertemu objeknya. Wajib digandingkan dengan huruf jar عَنْ sebelum objek yang dicari.',
+        wrongExampleFull: 'أَبْحَثُ الْكِتَابَ ❌', rightExampleFull: 'أَبْحَثُ عَنِ الْكِتَابِ ✅',
+        conj: {
+          ana:   ['أَبْحَثُ', 'عَنِ الْكِتَابِ', 'Ana abhatsu ‘anil-kitaabi', 'Saya sedang mencari buku.'],
+          anta:  ['تَبْحَثُ', 'عَنِ الْقَلَمِ', 'Anta tabhatsu ‘anil-qalami', 'Kamu (L) sedang mencari pena.'],
+          anti:  ['تَبْحَثِينَ', 'عَنِ الْحَقِيبَةِ', 'Anti tabhatsiina ‘anil-haqiibati', 'Kamu (P) sedang mencari beg.'],
+          huwa:  ['يَبْحَثُ', 'عَنِ الْمِفْتَاحِ', 'Huwa yabhatsu ‘anil-miftaahi', 'Dia (L) sedang mencari kunci.'],
+          hiya:  ['تَبْحَثُ', 'عَنِ الْبَيْتِ', 'Hiya tabhatsu ‘anil-bayti', 'Dia (P) sedang mencari rumah.'],
+          nahnu: ['نَبْحَثُ', 'عَنِ الدَّرْسِ', 'Nahnu nabhatsu ‘anid-darsi', 'Kami sedang mencari pelajaran.']
+        },
+        quiz: { promptMs: 'Saya sedang mencari buku.', hint: 'Kata kerja "mencari" (أَبْحَثُ) wajib digandingkan dengan huruf jar عَنِ.', tokens: ['أَنَا', 'أَبْحَثُ', 'عَنِ', 'الْكِتَابِ'], distractors: ['إِلَى', 'يَبْحَثُ'], translit: 'Ana abhatsu ‘anil-kitaabi' }
+      },
+      { id: 'dzahaba', isPro: false, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'ذَهَبَ', transliteration: 'Dzahaba', meaning: 'Pergi',
+        particleFull: 'إِلَى', particleMeaning: 'ke (menunjukkan arah tujuan)',
+        formulaRule: 'Untuk menyatakan pergi ke sesuatu tempat, kata kerja ذَهَبَ sentiasa berpasangan dengan huruf jar إِلَى (ke).',
+        wrongExampleFull: 'أَذْهَبُ الْمَدْرَسَةَ ❌', rightExampleFull: 'أَذْهَبُ إِلَى الْمَدْرَسَةِ ✅',
+        conj: {
+          ana:   ['أَذْهَبُ', 'إِلَى الْمَدْرَسَةِ', 'Ana adzhabu ilal-madrasati', 'Saya pergi ke sekolah.'],
+          anta:  ['تَذْهَبُ', 'إِلَى الْمَسْجِدِ', 'Anta tadzhabu ilal-masjidi', 'Kamu (L) pergi ke masjid.'],
+          anti:  ['تَذْهَبِينَ', 'إِلَى السُّوقِ', 'Anti tadzhabiina ilas-suuqi', 'Kamu (P) pergi ke pasar.'],
+          huwa:  ['يَذْهَبُ', 'إِلَى الْمَكْتَبَةِ', 'Huwa yadzhabu ilal-maktabati', 'Dia (L) pergi ke perpustakaan.'],
+          hiya:  ['تَذْهَبُ', 'إِلَى الْجَامِعَةِ', 'Hiya tadzhabu ilal-jaami‘ati', 'Dia (P) pergi ke universiti.'],
+          nahnu: ['نَذْهَبُ', 'إِلَى الْبَيْتِ', 'Nahnu nadzhabu ilal-bayti', 'Kami pergi ke rumah.']
+        },
+        quiz: { promptMs: 'Dia (lelaki) pergi ke masjid.', hint: 'Pelaku "Dia (L)" memakai awalan يَـ (يَذْهَبُ) + huruf jar arah إِلَى.', tokens: ['هُوَ', 'يَذْهَبُ', 'إِلَى', 'الْمَسْجِدِ'], distractors: ['أَذْهَبُ', 'عَنْ'], translit: 'Huwa yadzhabu ilal-masjidi' }
+      },
+      { id: 'kataba', isPro: false, filterTag: 'Belajar', category: 'Belajar & Komunikasi', icon: 'study',
+        arabicFull: 'كَتَبَ', transliteration: 'Kataba', meaning: 'Menulis',
+        particleFull: 'بِـ / فِي', particleMeaning: 'dengan (alat) / di dalam (media)',
+        formulaRule: 'Kata كَتَبَ terus bertemu objek berbaris fathah, lalu digandingkan dengan بِـ untuk alat tulis atau فِي untuk media tulis.',
+        wrongExampleFull: 'أَكْتُبُ الدَّرْسُ ❌', rightExampleFull: 'أَكْتُبُ الدَّرْسَ بِالْقَلَمِ ✅',
+        conj: {
+          ana:   ['أَكْتُبُ', 'الدَّرْسَ بِالْقَلَمِ', 'Ana aktubud-darsa bil-qalami', 'Saya menulis pelajaran dengan pena.'],
+          anta:  ['تَكْتُبُ', 'الرِّسَالَةَ فِي الدَّفْتَرِ', 'Anta taktubur-risaalata fid-daftari', 'Kamu (L) menulis surat di buku tulis.'],
+          anti:  ['تَكْتُبِينَ', 'السُّؤَالَ عَلَى السَّبُّورَةِ', 'Anti taktubiinas-su’aala ‘alas-sabbuurati', 'Kamu (P) menulis soalan di papan tulis.'],
+          huwa:  ['يَكْتُبُ', 'الْوَاجِبَ فِي الْبَيْتِ', 'Huwa yaktubul-waajiba fil-bayti', 'Dia (L) menulis kerja rumah di rumah.'],
+          hiya:  ['تَكْتُبُ', 'الْقِصَّةَ بِالْعَرَبِيَّةِ', 'Hiya taktubul-qishshata bil-‘arabiyyati', 'Dia (P) menulis cerita dalam bahasa Arab.'],
+          nahnu: ['نَكْتُبُ', 'الْمُفْرَدَاتِ فِي الدَّفْتَرِ', 'Nahnu naktubul-mufradaati fid-daftari', 'Kami menulis kosakata di buku tulis.']
+        },
+        quiz: { promptMs: 'Kamu (perempuan) menulis soalan di papan tulis.', hint: 'Pelaku "Kamu (P)" berakhiran ـِينَ (تَكْتُبِينَ).', tokens: ['أَنْتِ', 'تَكْتُبِينَ', 'السُّؤَالَ', 'عَلَى السَّبُّورَةِ'], distractors: ['تَكْتُبُ', 'مِنْ'], translit: 'Anti taktubiinas-su’aala ‘alas-sabbuurati' }
+      },
+      { id: 'jalasa', isPro: false, filterTag: 'Harian', category: 'Aktiviti Harian', icon: 'daily',
+        arabicFull: 'جَلَسَ', transliteration: 'Jalasa', meaning: 'Duduk',
+        particleFull: 'عَلَى', particleMeaning: 'di atas (tempat duduk)',
+        formulaRule: 'Kata جَلَسَ (duduk) berpasangan dengan huruf jar عَلَى untuk menunjukkan tempat duduk seperti kerusi atau lantai.',
+        wrongExampleFull: 'أَجْلِسُ الْكُرْسِيَّ ❌', rightExampleFull: 'أَجْلِسُ عَلَى الْكُرْسِيِّ ✅',
+        conj: {
+          ana:   ['أَجْلِسُ', 'عَلَى الْكُرْسِيِّ', 'Ana ajlisu ‘alal-kursiyyi', 'Saya duduk di atas kerusi.'],
+          anta:  ['تَجْلِسُ', 'عَلَى السَّرِيرِ', 'Anta tajlisu ‘alas-sariiri', 'Kamu (L) duduk di atas katil.'],
+          anti:  ['تَجْلِسِينَ', 'عَلَى الْحَصِيرِ', 'Anti tajlisiina ‘alal-hashiiri', 'Kamu (P) duduk di atas tikar.'],
+          huwa:  ['يَجْلِسُ', 'عَلَى الْأَرْضِ', 'Huwa yajlisu ‘alal-ardhi', 'Dia (L) duduk di atas lantai.'],
+          hiya:  ['تَجْلِسُ', 'عَلَى الْمَقْعَدِ', 'Hiya tajlisu ‘alal-maq‘adi', 'Dia (P) duduk di atas bangku.'],
+          nahnu: ['نَجْلِسُ', 'فِي الْفَصْلِ', 'Nahnu najlisu fil-fashli', 'Kami duduk di dalam kelas.']
+        },
+        quiz: { promptMs: 'Saya duduk di atas kerusi.', hint: 'Gunakan huruf jar عَلَى selepas أَجْلِسُ.', tokens: ['أَنَا', 'أَجْلِسُ', 'عَلَى', 'الْكُرْسِيِّ'], distractors: ['عَنْ', 'يَجْلِسُ'], translit: 'Ana ajlisu ‘alal-kursiyyi' }
+      },
+      { id: 'rajia', isPro: false, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'رَجَعَ', transliteration: 'Raja‘a', meaning: 'Pulang / Kembali',
+        particleFull: 'مِنْ / إِلَى', particleMeaning: 'dari (asal) / ke (tujuan pulang)',
+        formulaRule: 'Gunakan مِنْ untuk tempat asal kepulangan (dari sekolah) dan إِلَى untuk tujuan pulang (ke rumah).',
+        wrongExampleFull: 'أَرْجِعُ الْمَدْرَسَةَ ❌', rightExampleFull: 'أَرْجِعُ مِنَ الْمَدْرَسَةِ ✅',
+        conj: {
+          ana:   ['أَرْجِعُ', 'مِنَ الْمَدْرَسَةِ', 'Ana arji‘u minal-madrasati', 'Saya pulang dari sekolah.'],
+          anta:  ['تَرْجِعُ', 'إِلَى الْبَيْتِ', 'Anta tarji‘u ilal-bayti', 'Kamu (L) pulang ke rumah.'],
+          anti:  ['تَرْجِعِينَ', 'مِنَ السُّوقِ', 'Anti tarji‘iina minas-suuqi', 'Kamu (P) pulang dari pasar.'],
+          huwa:  ['يَرْجِعُ', 'مِنَ الْعَمَلِ', 'Huwa yarji‘u minal-‘amali', 'Dia (L) pulang dari kerja.'],
+          hiya:  ['تَرْجِعُ', 'مِنَ الْجَامِعَةِ', 'Hiya tarji‘u minal-jaami‘ati', 'Dia (P) pulang dari universiti.'],
+          nahnu: ['نَرْجِعُ', 'مِنَ الْمَسْجِدِ', 'Nahnu narji‘u minal-masjidi', 'Kami pulang dari masjid.']
+        },
+        quiz: { promptMs: 'Dia (lelaki) pulang dari kerja.', hint: 'Tempat asal menggunakan huruf jar مِنَ.', tokens: ['هُوَ', 'يَرْجِعُ', 'مِنَ', 'الْعَمَلِ'], distractors: ['عَلَى', 'أَرْجِعُ'], translit: 'Huwa yarji‘u minal-‘amali' }
+      },
+      { id: 'nazhara', isPro: false, filterTag: 'Harian', category: 'Aktiviti Harian', icon: 'search',
+        arabicFull: 'نَظَرَ', transliteration: 'Nazhara', meaning: 'Melihat / Memandang',
+        particleFull: 'إِلَى', particleMeaning: 'ke arah (objek yang dilihat)',
+        formulaRule: 'Dalam bahasa Arab fusha, kata نَظَرَ (memandang) sentiasa memerlukan huruf jar إِلَى sebelum objek yang dipandang.',
+        wrongExampleFull: 'أَنْظُرُ السَّمَاءَ ❌', rightExampleFull: 'أَنْظُرُ إِلَى السَّمَاءِ ✅',
+        conj: {
+          ana:   ['أَنْظُرُ', 'إِلَى السَّمَاءِ', 'Ana anzhuru ilas-samaa’i', 'Saya memandang ke langit.'],
+          anta:  ['تَنْظُرُ', 'إِلَى السَّبُّورَةِ', 'Anta tanzhuru ilas-sabbuurati', 'Kamu (L) melihat ke papan tulis.'],
+          anti:  ['تَنْظُرِينَ', 'إِلَى الصُّورَةِ', 'Anti tanzhuriina ilash-shuurati', 'Kamu (P) melihat ke gambar.'],
+          huwa:  ['يَنْظُرُ', 'إِلَى السَّاعَةِ', 'Huwa yanzhuru ilas-saa‘ati', 'Dia (L) melihat ke jam.'],
+          hiya:  ['تَنْظُرُ', 'إِلَى الْقَمَرِ', 'Hiya tanzhuru ilal-qamari', 'Dia (P) memandang ke bulan.'],
+          nahnu: ['نَنْظُرُ', 'إِلَى الْأُسْتَاذِ', 'Nahnu nanzhuru ilal-ustaadzi', 'Kami memerhatikan ustaz.']
+        },
+        quiz: { promptMs: 'Kami memerhatikan (melihat ke) ustaz.', hint: 'Kata نَظَرَ wajib digandingkan dengan إِلَى.', tokens: ['نَحْنُ', 'نَنْظُرُ', 'إِلَى', 'الْأُسْتَاذِ'], distractors: ['عَنْ', 'يَنْظُرُ'], translit: 'Nahnu nanzhuru ilal-ustaadzi' }
+      },
+      { id: 'saala', isPro: true, filterTag: 'Belajar', category: 'Belajar & Komunikasi', icon: 'social',
+        arabicFull: 'سَأَلَ', transliteration: 'Sa’ala', meaning: 'Bertanya',
+        particleFull: 'عَنْ', particleMeaning: 'tentang (topik yang ditanya)',
+        formulaRule: 'Orang yang ditanya terus menjadi objek, manakala topik yang ditanya wajib memakai huruf jar عَنْ.',
+        wrongExampleFull: 'أَسْأَلُ الْأُسْتَاذَ الدَّرْسَ ❌', rightExampleFull: 'أَسْأَلُ الْأُسْتَاذَ عَنِ الدَّرْسِ ✅',
+        conj: {
+          ana:   ['أَسْأَلُ', 'الْأُسْتَاذَ عَنِ الدَّرْسِ', 'Ana as’alul-ustaadza ‘anid-darsi', 'Saya bertanya kepada ustaz tentang pelajaran.'],
+          anta:  ['تَسْأَلُ', 'الصَّدِيقَ عَنِ الْحَالِ', 'Anta tas’alush-shadiiqa ‘anil-haali', 'Kamu (L) bertanya kepada rakan tentang khabar.'],
+          anti:  ['تَسْأَلِينَ', 'الْأُمَّ عَنِ الطَّعَامِ', 'Anti tas’aliinal-umma ‘anith-tha‘aami', 'Kamu (P) bertanya kepada ibu tentang makanan.'],
+          huwa:  ['يَسْأَلُ', 'عَنِ الطَّرِيقِ', 'Huwa yas’alu ‘anith-thariiqi', 'Dia (L) bertanya tentang jalan.'],
+          hiya:  ['تَسْأَلُ', 'عَنِ السِّعْرِ', 'Hiya tas’alu ‘anis-si‘ri', 'Dia (P) bertanya tentang harga.'],
+          nahnu: ['نَسْأَلُ', 'عَنِ الْوَقْتِ', 'Nahnu nas’alu ‘anil-waqti', 'Kami bertanya tentang waktu.']
+        },
+        quiz: { promptMs: 'Dia (lelaki) bertanya tentang jalan.', hint: 'Gunakan huruf jar عَنِ sebelum الطَّرِيقِ.', tokens: ['هُوَ', 'يَسْأَلُ', 'عَنِ', 'الطَّرِيقِ'], distractors: ['إِلَى', 'تَسْأَلُ'], translit: 'Huwa yas’alu ‘anith-thariiqi' }
+      },
+      { id: 'raghiba_fi', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'رَغِبَ فِي', transliteration: 'Raghiba Fii', meaning: 'Menyukai / Menginginkan',
+        particleFull: 'فِي', particleMeaning: 'pada / dalam (bermakna suka)',
+        formulaRule: 'Kata رَغِبَ jika digandingkan dengan فِي bermaksud "suka/ingin". Berhati-hati agar tidak tertukar dengan عَنْ.',
+        wrongExampleFull: 'أَرْغَبُ عَنِ الْعِلْمِ (Benci ilmu!) ⚠️', rightExampleFull: 'أَرْغَبُ فِي الْعِلْمِ (Suka ilmu) ✅',
+        conj: {
+          ana:   ['أَرْغَبُ', 'فِي تَعَلُّمِ الْعَرَبِيَّةِ', 'Ana arghabu fii ta‘allumil-‘arabiyyati', 'Saya menyukai belajar bahasa Arab.'],
+          anta:  ['تَرْغَبُ', 'فِي السَّفَرِ', 'Anta targhabu fis-safari', 'Kamu (L) ingin bermusafir.'],
+          anti:  ['تَرْغَبِينَ', 'فِي قِرَاءَةِ الْقُرْآنِ', 'Anti targhabiina fii qiraa’atil-Qur’aani', 'Kamu (P) menyukai membaca Al-Quran.'],
+          huwa:  ['يَرْغَبُ', 'فِي النَّجَاحِ', 'Huwa yarghabu fin-najaahi', 'Dia (L) menginginkan kejayaan.'],
+          hiya:  ['تَرْغَبُ', 'فِي الْمُسَاعَدَةِ', 'Hiya targhabu fil-musaa‘adati', 'Dia (P) ingin membantu.'],
+          nahnu: ['نَرْغَبُ', 'فِي الْخَيْرِ', 'Nahnu narghabu fil-khayri', 'Kami menyukai kebaikan.']
+        },
+        quiz: { promptMs: 'Kami menyukai kebaikan.', hint: 'Untuk maksud menyukai, رَغِبَ digandingkan dengan فِي.', tokens: ['نَحْنُ', 'نَرْغَبُ', 'فِي', 'الْخَيْرِ'], distractors: ['عَنْ', 'يَرْغَبُ'], translit: 'Nahnu narghabu fil-khayri' }
+      },
+      { id: 'raghiba_an', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'رَغِبَ عَنْ', transliteration: 'Raghiba ‘An', meaning: 'Membenci / Menjauhi',
+        particleFull: 'عَنْ', particleMeaning: 'dari (bermakna berpaling/tidak suka)',
+        formulaRule: 'Perubahan huruf jar daripada فِي kepada عَنْ mengubah maksud رَغِبَ menjadi "tidak suka / berpaling daripada".',
+        wrongExampleFull: 'أَرْغَبُ فِي الْكَسَلِ (Suka malas!) ⚠️', rightExampleFull: 'أَرْغَبُ عَنِ الْكَسَلِ (Menjauhi malas) ✅',
+        conj: {
+          ana:   ['أَرْغَبُ', 'عَنِ الْكَسَلِ', 'Ana arghabu ‘anil-kasali', 'Saya menjauhi kemalasan.'],
+          anta:  ['تَرْغَبُ', 'عَنِ الْكَذِبِ', 'Anta targhabu ‘anil-kadzibi', 'Kamu (L) membenci pembohongan.'],
+          anti:  ['تَرْغَبِينَ', 'عَنِ الشَّرِّ', 'Anti targhabiina ‘anisy-syarri', 'Kamu (P) menjauhi keburukan.'],
+          huwa:  ['يَرْغَبُ', 'عَنِ الْغَضَبِ', 'Huwa yarghabu ‘anil-ghadhabi', 'Dia (L) menjauhi kemarahan.'],
+          hiya:  ['تَرْغَبُ', 'عَنِ الضَّوْضَاءِ', 'Hiya targhabu ‘anidh-dhawdhaa’i', 'Dia (P) tidak suka kebisingan.'],
+          nahnu: ['نَرْغَبُ', 'عَنِ الْخِلَافِ', 'Nahnu narghabu ‘anil-khilaafi', 'Kami menghindari perselisihan.']
+        },
+        quiz: { promptMs: 'Saya menjauhi kemalasan.', hint: 'Gunakan huruf jar عَنِ untuk maksud menjauhi.', tokens: ['أَنَا', 'أَرْغَبُ', 'عَنِ', 'الْكَسَلِ'], distractors: ['فِي', 'نَرْغَبُ'], translit: 'Ana arghabu ‘anil-kasali' }
+      },
+      { id: 'hashala', isPro: true, filterTag: 'Belajar', category: 'Belajar & Komunikasi', icon: 'trophy',
+        arabicFull: 'حَصَلَ', transliteration: 'Hashala', meaning: 'Mendapatkan / Meraih',
+        particleFull: 'عَلَى', particleMeaning: 'atas (wajib diganding untuk maksud meraih)',
+        formulaRule: 'Kata حَصَلَ sahaja bermaksud "berlaku", tetapi apabila digandingkan dengan عَلَى ia bermaksud "mendapatkan / memperoleh".',
+        wrongExampleFull: 'أَحْصُلُ الْجَائِزَةَ ❌', rightExampleFull: 'أَحْصُلُ عَلَى الْجَائِزَةِ ✅',
+        conj: {
+          ana:   ['أَحْصُلُ', 'عَلَى الْجَائِزَةِ', 'Ana ahshulu ‘alal-jaa’izati', 'Saya mendapatkan hadiah.'],
+          anta:  ['تَحْصُلُ', 'عَلَى الشَّهَادَةِ', 'Anta tahshulu ‘alasy-syahaadati', 'Kamu (L) memperoleh sijil.'],
+          anti:  ['تَحْصُلِينَ', 'عَلَى الدَّرَجَةِ الْعَالِيَةِ', 'Anti tahshuliina ‘alad-darajatil-‘aaliyati', 'Kamu (P) meraih markah tinggi.'],
+          huwa:  ['يَحْصُلُ', 'عَلَى الْعَمَلِ', 'Huwa yahshulu ‘alal-‘amali', 'Dia (L) mendapatkan pekerjaan.'],
+          hiya:  ['تَحْصُلُ', 'عَلَى الْمَعْلُومَاتِ', 'Hiya tahshulu ‘alal-ma‘luumaati', 'Dia (P) memperoleh maklumat.'],
+          nahnu: ['نَحْصُلُ', 'عَلَى الْفَائِدَةِ', 'Nahnu nahshulu ‘alal-faa’idati', 'Kami mendapatkan manfaat.']
+        },
+        quiz: { promptMs: 'Saya mendapatkan hadiah.', hint: 'Kata حَصَلَ wajib digandingkan dengan عَلَى.', tokens: ['أَنَا', 'أَحْصُلُ', 'عَلَى', 'الْجَائِزَةِ'], distractors: ['مِنْ', 'يَحْصُلُ'], translit: 'Ana ahshulu ‘alal-jaa’izati' }
+      },
+      { id: 'dakhala', isPro: true, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'دَخَلَ', transliteration: 'Dakhala', meaning: 'Masuk',
+        particleFull: 'فِي / إِلَى', particleMeaning: 'ke dalam (ruang/bidang)',
+        formulaRule: 'Untuk masuk ke dalam ruang atau bidang tertentu, دَخَلَ sering digandingkan dengan فِي atau إِلَى.',
+        wrongExampleFull: 'أَدْخُلُ الْمَسْجِدُ ❌', rightExampleFull: 'أَدْخُلُ فِي الْمَسْجِدِ ✅',
+        conj: {
+          ana:   ['أَدْخُلُ', 'فِي الْمَسْجِدِ', 'Ana adkhulu fil-masjidi', 'Saya masuk ke dalam masjid.'],
+          anta:  ['تَدْخُلُ', 'فِي الْفَصْلِ', 'Anta tadkhulu fil-fashli', 'Kamu (L) masuk ke dalam kelas.'],
+          anti:  ['تَدْخُلِينَ', 'فِي الْغُرْفَةِ', 'Anti tadkhuliina fil-ghurfati', 'Kamu (P) masuk ke dalam bilik.'],
+          huwa:  ['يَدْخُلُ', 'فِي الْمَكْتَبِ', 'Huwa yadkhulu fil-maktabi', 'Dia (L) masuk ke dalam pejabat.'],
+          hiya:  ['تَدْخُلُ', 'فِي الْمَطْبَخِ', 'Hiya tadkhulu fil-mathbakhi', 'Dia (P) masuk ke dalam dapur.'],
+          nahnu: ['نَدْخُلُ', 'فِي الْبَيْتِ', 'Nahnu nadkhulu fil-bayti', 'Kami masuk ke dalam rumah.']
+        },
+        quiz: { promptMs: 'Kami masuk ke dalam rumah.', hint: 'Gunakan نَدْخُلُ + فِي.', tokens: ['نَحْنُ', 'نَدْخُلُ', 'فِي', 'الْبَيْتِ'], distractors: ['عَنْ', 'أَدْخُلُ'], translit: 'Nahnu nadkhulu fil-bayti' }
+      },
+      { id: 'kharaja', isPro: true, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'خَرَجَ', transliteration: 'Kharaja', meaning: 'Keluar',
+        particleFull: 'مِنْ', particleMeaning: 'dari (tempat asal keluar)',
+        formulaRule: 'Lawan kata kepada دَخَلَ ialah خَرَجَ (keluar), dan sentiasa berpasangan dengan huruf jar مِنْ (dari).',
+        wrongExampleFull: 'أَخْرُجُ الْبَيْتَ ❌', rightExampleFull: 'أَخْرُجُ مِنَ الْبَيْتِ ✅',
+        conj: {
+          ana:   ['أَخْرُجُ', 'مِنَ الْبَيْتِ صَبَاحًا', 'Ana akhruju minal-bayti shabaahan', 'Saya keluar dari rumah pada waktu pagi.'],
+          anta:  ['تَخْرُجُ', 'مِنَ الْفَصْلِ', 'Anta takhruju minal-fashli', 'Kamu (L) keluar dari kelas.'],
+          anti:  ['تَخْرُجِينَ', 'مِنَ الْمَكْتَبَةِ', 'Anti takhrujiina minal-maktabati', 'Kamu (P) keluar dari perpustakaan.'],
+          huwa:  ['يَخْرُجُ', 'مِنَ الْمَسْجِدِ', 'Huwa yakhruju minal-masjidi', 'Dia (L) keluar dari masjid.'],
+          hiya:  ['تَخْرُجُ', 'مِنَ الْغُرْفَةِ', 'Hiya takhruju minal-ghurfati', 'Dia (P) keluar dari bilik.'],
+          nahnu: ['نَخْرُجُ', 'مِنَ الْمَدْرَسَةِ', 'Nahnu nakhruju minal-madrasati', 'Kami keluar dari sekolah.']
+        },
+        quiz: { promptMs: 'Dia (lelaki) keluar dari masjid.', hint: 'Pasangan wajib خَرَجَ ialah مِنَ.', tokens: ['هُوَ', 'يَخْرُجُ', 'مِنَ', 'الْمَسْجِدِ'], distractors: ['إِلَى', 'تَخْرُجُ'], translit: 'Huwa yakhruju minal-masjidi' }
+      },
+      { id: 'saafara', isPro: true, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'سَافَرَ', transliteration: 'Saafara', meaning: 'Bermusafir / Berpergian',
+        particleFull: 'إِلَى', particleMeaning: 'ke (bandar/negara tujuan)',
+        formulaRule: 'Kata سَافَرَ berpasangan dengan إِلَى untuk destinasi dan بِـ untuk kenderaan.',
+        wrongExampleFull: 'أُسَافِرُ مَكَّةَ ❌', rightExampleFull: 'أُسَافِرُ إِلَى مَكَّةَ ✅',
+        conj: {
+          ana:   ['أُسَافِرُ', 'إِلَى مَكَّةَ بِالطَّائِرَةِ', 'Ana usaafiru ilaa Makkata bith-thaa’irati', 'Saya bermusafir ke Makkah dengan kapal terbang.'],
+          anta:  ['تُسَافِرُ', 'إِلَى الْقَاهِرَةِ', 'Anta tusaafiru ilal-Qaahirati', 'Kamu (L) bermusafir ke Kaherah.'],
+          anti:  ['تُسَافِرِينَ', 'إِلَى الْمَدِينَةِ', 'Anti tusaafiriina ilal-Madiinati', 'Kamu (P) bermusafir ke Madinah.'],
+          huwa:  ['يُسَافِرُ', 'إِلَى كُوَالَا لُمْبُورَ', 'Huwa yusaafiru ilaa Kuwaalaa Lumpuura', 'Dia (L) bermusafir ke Kuala Lumpur.'],
+          hiya:  ['تُسَافِرُ', 'إِلَى الْقَرْيَةِ', 'Hiya tusaafiru ilal-qaryati', 'Dia (P) pergi ke kampung.'],
+          nahnu: ['نُسَافِرُ', 'إِلَى الْجَبَلِ', 'Nahnu nusaafiru ilal-jabali', 'Kami bermusafir ke gunung.']
+        },
+        quiz: { promptMs: 'Kami bermusafir ke gunung.', hint: 'Gunakan نُسَافِرُ + إِلَى.', tokens: ['نَحْنُ', 'نُسَافِرُ', 'إِلَى', 'الْجَبَلِ'], distractors: ['مِنْ', 'أُسَافِرُ'], translit: 'Nahnu nusaafiru ilal-jabali' }
+      },
+      { id: 'washala', isPro: true, filterTag: 'Perjalanan', category: 'Perjalanan & Arah', icon: 'travel',
+        arabicFull: 'وَصَلَ', transliteration: 'Washala', meaning: 'Tiba / Sampai',
+        particleFull: 'إِلَى', particleMeaning: 'di / ke (titik destinasi akhir)',
+        formulaRule: 'Dalam bahasa Arab, وَصَلَ wajib memakai huruf jar إِلَى untuk menyatakan tiba di destinasi.',
+        wrongExampleFull: 'أَصِلُ فِي الْمَطَارِ ❌', rightExampleFull: 'أَصِلُ إِلَى الْمَطَارِ ✅',
+        conj: {
+          ana:   ['أَصِلُ', 'إِلَى الْمَطَارِ مُبَكِّرًا', 'Ana ashilu ilal-mathaari mubakkiran', 'Saya tiba di lapangan terbang lebih awal.'],
+          anta:  ['تَصِلُ', 'إِلَى الْمَحَطَّةِ', 'Anta tashilu ilal-mahaththati', 'Kamu (L) sampai di stesen.'],
+          anti:  ['تَصِلِينَ', 'إِلَى الْبَيْتِ سَالِمَةً', 'Anti tashiliina ilal-bayti saalimatan', 'Kamu (P) tiba di rumah dengan selamat.'],
+          huwa:  ['يَصِلُ', 'إِلَى الْمَكْتَبِ', 'Huwa yashilu ilal-maktabi', 'Dia (L) sampai di pejabat.'],
+          hiya:  ['تَصِلُ', 'إِلَى الْمَدْرَسَةِ', 'Hiya tashilu ilal-madrasati', 'Dia (P) tiba di sekolah.'],
+          nahnu: ['نَصِلُ', 'إِلَى الْفُنْدُقِ', 'Nahnu nashilu ilal-funduqi', 'Kami sampai di hotel.']
+        },
+        quiz: { promptMs: 'Kami sampai di hotel.', hint: 'Sampai di destinasi memakai وَصَلَ + إِلَى.', tokens: ['نَحْنُ', 'نَصِلُ', 'إِلَى', 'الْفُنْدُقِ'], distractors: ['فِي', 'يَصِلُ'], translit: 'Nahnu nashilu ilal-funduqi' }
+      },
+      { id: 'fariha', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'فَرِحَ', transliteration: 'Fariha', meaning: 'Gembira / Senang',
+        particleFull: 'بِـ', particleMeaning: 'dengan / atas (sebab gembira)',
+        formulaRule: 'Untuk menyatakan rasa gembira kerana berita atau hadiah, فَرِحَ digandingkan dengan huruf jar بِـ.',
+        wrongExampleFull: 'أَفْرَحُ النَّجَاحَ ❌', rightExampleFull: 'أَفْرَحُ بِالنَّجَاحِ ✅',
+        conj: {
+          ana:   ['أَفْرَحُ', 'بِالنَّجَاحِ الْكَبِيرِ', 'Ana afrahu bin-najaahil-kabiiri', 'Saya gembira dengan kejayaan besar ini.'],
+          anta:  ['تَفْرَحُ', 'بِالْهَدِيَّةِ', 'Anta tafrahu bil-hadiyyati', 'Kamu (L) gembira dengan hadiah itu.'],
+          anti:  ['تَفْرَحِينَ', 'بِلِقَاءِ الصَّدِيقَةِ', 'Anti tafrahiina biliqaa’ish-shadiiqati', 'Kamu (P) gembira bertemu rakan.'],
+          huwa:  ['يَفْرَحُ', 'بِالْخَبَرِ السَّعِيدِ', 'Huwa yafrahu bil-khabaris-sa‘iidi', 'Dia (L) gembira dengan berita gembira.'],
+          hiya:  ['تَفْرَحُ', 'بِالْعِيدِ', 'Hiya tafrahu bil-‘iidi', 'Dia (P) bergembira pada hari raya.'],
+          nahnu: ['نَفْرَحُ', 'بِقُدُومِ رَمَضَانَ', 'Nahnu nafrahu biquduumi Ramadhaana', 'Kami bergembira menyambut Ramadan.']
+        },
+        quiz: { promptMs: 'Dia (lelaki) gembira dengan berita gembira.', hint: 'Kata فَرِحَ berpasangan dengan بِـ.', tokens: ['هُوَ', 'يَفْرَحُ', 'بِالْخَبَرِ', 'السَّعِيدِ'], distractors: ['عَنْ', 'أَفْرَحُ'], translit: 'Huwa yafrahu bil-khabaris-sa‘iidi' }
+      },
+      { id: 'ghadhiba', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'غَضِبَ', transliteration: 'Ghadhiba', meaning: 'Marah',
+        particleFull: 'مِنْ / عَلَى', particleMeaning: 'terhadap / kerana (sebab marah)',
+        formulaRule: 'Kata غَضِبَ berpasangan dengan مِنْ atau عَلَى untuk menunjukkan perkara yang menimbulkan marah.',
+        wrongExampleFull: 'أَغْضَبُ الْكَذِبَ ❌', rightExampleFull: 'أَغْضَبُ مِنَ الْكَذِبِ ✅',
+        conj: {
+          ana:   ['أَغْضَبُ', 'مِنَ الْكَذِبِ', 'Ana aghdhabu minal-kadzibi', 'Saya marah terhadap pembohongan.'],
+          anta:  ['تَغْضَبُ', 'مِنَ التَّأَخُّرِ', 'Anta taghdhabu minat-ta’akhkhuri', 'Kamu (L) marah kerana kelewatan.'],
+          anti:  ['تَغْضَبِينَ', 'مِنَ الْإِهْمَالِ', 'Anti taghdhabiina minal-ihmaali', 'Kamu (P) marah kerana kecuaian.'],
+          huwa:  ['يَغْضَبُ', 'مِنَ الظُّلْمِ', 'Huwa yaghdhabu minazh-zhulmi', 'Dia (L) marah terhadap kezaliman.'],
+          hiya:  ['تَغْضَبُ', 'مِنَ الضَّجِيجِ', 'Hiya taghdhabu minadh-dhajiiji', 'Dia (P) marah kerana bunyi bising.'],
+          nahnu: ['نَغْضَبُ', 'مِنَ الْغِشِّ', 'Nahnu naghdhabu minal-ghisysyi', 'Kami marah terhadap penipuan.']
+        },
+        quiz: { promptMs: 'Saya marah terhadap pembohongan.', hint: 'Gunakan huruf jar مِنَ selepas أَغْضَبُ.', tokens: ['أَنَا', 'أَغْضَبُ', 'مِنَ', 'الْكَذِبِ'], distractors: ['إِلَى', 'يَغْضَبُ'], translit: 'Ana aghdhabu minal-kadzibi' }
+      },
+      { id: 'ihtamma', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'study',
+        arabicFull: 'اِهْتَمَّ', transliteration: 'Ihtamma', meaning: 'Prihatin / Memerhatikan',
+        particleFull: 'بِـ', particleMeaning: 'terhadap / dengan (perkara diberi perhatian)',
+        formulaRule: 'Kata اِهْتَمَّ wajib berpasangan dengan huruf jar بِـ.',
+        wrongExampleFull: 'أَهْتَمُّ الدِّرَاسَةَ ❌', rightExampleFull: 'أَهْتَمُّ بِالدِّرَاسَةِ ✅',
+        conj: {
+          ana:   ['أَهْتَمُّ', 'بِالدِّرَاسَةِ كَثِيرًا', 'Ana ahtammu bid-diraasati katsiiran', 'Saya sangat memberi perhatian kepada pelajaran.'],
+          anta:  ['تَهْتَمُّ', 'بِالصِّحَّةِ', 'Anta tahtammu bish-shihhati', 'Kamu (L) prihatin terhadap kesihatan.'],
+          anti:  ['تَهْتَمِّينَ', 'بِنَظَافَةِ الْبَيْتِ', 'Anti tahtammiina binazhaafatil-bayti', 'Kamu (P) menjaga kebersihan rumah.'],
+          huwa:  ['يَهْتَمُّ', 'بِالْوَقْتِ', 'Huwa yahtammu bil-waqti', 'Dia (L) sangat menghargai masa.'],
+          hiya:  ['تَهْتَمُّ', 'بِتَرْبِيَةِ الْأَبْنَاءِ', 'Hiya tahtammu bitarbiyatil-abnaa’i', 'Dia (P) prihatin terhadap didikan anak.'],
+          nahnu: ['نَهْتَمُّ', 'بِاللُّغَةِ الْعَرَبِيَّةِ', 'Nahnu nahtammu bil-lughatil-‘arabiyyati', 'Kami memberi perhatian kepada bahasa Arab.']
+        },
+        quiz: { promptMs: 'Kami memberi perhatian kepada bahasa Arab.', hint: 'Kata اِهْتَمَّ wajib digandingkan dengan بِـ.', tokens: ['نَحْنُ', 'نَهْتَمُّ', 'بِاللُّغَةِ', 'الْعَرَبِيَّةِ'], distractors: ['عَنْ', 'يَهْتَمُّ'], translit: 'Nahnu nahtammu bil-lughatil-‘arabiyyati' }
+      },
+      { id: 'fakkara', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'study',
+        arabicFull: 'فَكَّرَ', transliteration: 'Fakkara', meaning: 'Berfikir / Memikirkan',
+        particleFull: 'فِي', particleMeaning: 'tentang / dalam (perkara difikirkan)',
+        formulaRule: 'Untuk menyatakan "memikirkan sesuatu", gunakan فَكَّرَ + فِي.',
+        wrongExampleFull: 'أُفَكِّرُ الْمُسْتَقْبَلَ ❌', rightExampleFull: 'أُفَكِّرُ فِي الْمُسْتَقْبَلِ ✅',
+        conj: {
+          ana:   ['أُفَكِّرُ', 'فِي الْمُسْتَقْبَلِ', 'Ana ufakkiru fil-mustaqbali', 'Saya memikirkan masa depan.'],
+          anta:  ['تُفَكِّرُ', 'فِي الْحَلِّ', 'Anta tufakkiru fil-halli', 'Kamu (L) memikirkan penyelesaiannya.'],
+          anti:  ['تُفَكِّرِينَ', 'فِي الْمَشْرُوعِ', 'Anti tufakkiriina fil-masyruu‘i', 'Kamu (P) memikirkan projek itu.'],
+          huwa:  ['يُفَكِّرُ', 'فِي الْإِجَابَةِ', 'Huwa yufakkiru fil-ijaabati', 'Dia (L) memikirkan jawapannya.'],
+          hiya:  ['تُفَكِّرُ', 'فِي السَّفَرِ', 'Hiya tufakkiru fis-safari', 'Dia (P) memikirkan rancangan musafir.'],
+          nahnu: ['نُفَكِّرُ', 'فِي الْفِكْرَةِ الْجَدِيدَةِ', 'Nahnu nufakkiru fil-fikratil-jadiidati', 'Kami memikirkan idea baharu itu.']
+        },
+        quiz: { promptMs: 'Saya memikirkan masa depan.', hint: 'Pasangan wajib فَكَّرَ ialah فِي.', tokens: ['أَنَا', 'أُفَكِّرُ', 'فِي', 'الْمُسْتَقْبَلِ'], distractors: ['عَلَى', 'يُفَكِّرُ'], translit: 'Ana ufakkiru fil-mustaqbali' }
+      },
+      { id: 'syaara', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'شَعَرَ', transliteration: 'Sya‘ara', meaning: 'Merasa / Merasakan',
+        particleFull: 'بِـ', particleMeaning: 'dengan (perasaan dialami)',
+        formulaRule: 'Untuk mengungkapkan perasaan (penat, gembira, lapar), شَعَرَ wajib digandingkan dengan بِـ.',
+        wrongExampleFull: 'أَشْعُرُ التَّعَبَ ❌', rightExampleFull: 'أَشْعُرُ بِالتَّعَبِ ✅',
+        conj: {
+          ana:   ['أَشْعُرُ', 'بِالتَّعَبِ الْيَوْمَ', 'Ana asy‘uru bit-ta‘abil-yawma', 'Saya berasa penat hari ini.'],
+          anta:  ['تَشْعُرُ', 'بِالسَّعَادَةِ', 'Anta tasy‘uru bis-sa‘aadati', 'Kamu (L) berasa gembira.'],
+          anti:  ['تَشْعُرِينَ', 'بِالْأَمَانِ', 'Anti tasy‘uriina bil-amaani', 'Kamu (P) berasa selamat.'],
+          huwa:  ['يَشْعُرُ', 'بِالْجُوعِ', 'Huwa yasy‘uru bil-juu‘i', 'Dia (L) berasa lapar.'],
+          hiya:  ['تَشْعُرُ', 'بِالْبَرْدِ', 'Hiya tasy‘uru bil-bardi', 'Dia (P) berasa sejuk.'],
+          nahnu: ['نَشْعُرُ', 'بِالطُّمَأْنِينَةِ', 'Nahnu nasy‘uru bith-thuma’niinati', 'Kami merasai ketenangan.']
+        },
+        quiz: { promptMs: 'Kami merasai ketenangan.', hint: 'Kata شَعَرَ sentiasa memakai بِـ.', tokens: ['نَحْنُ', 'نَشْعُرُ', 'بِالطُّمَأْنِينَةِ'], distractors: ['مِنْ', 'يَشْعُرُ'], translit: 'Nahnu nasy‘uru bith-thuma’niinati' }
+      },
+      { id: 'ibtaada', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'social',
+        arabicFull: 'اِبْتَعَدَ', transliteration: 'Ibta‘ada', meaning: 'Menjauh / Menghindar',
+        particleFull: 'عَنْ', particleMeaning: 'dari (perkara dijauhi)',
+        formulaRule: 'Kata اِبْتَعَدَ sentiasa berpasangan dengan huruf jar عَنْ.',
+        wrongExampleFull: 'أَبْتَعِدُ السُّوءَ ❌', rightExampleFull: 'أَبْتَعِدُ عَنِ السُّوءِ ✅',
+        conj: {
+          ana:   ['أَبْتَعِدُ', 'عَنِ السُّوءِ', 'Ana abta‘idu ‘anis-suu’i', 'Saya menjauh daripada keburukan.'],
+          anta:  ['تَبْتَعِدُ', 'عَنِ الْخَطَرِ', 'Anta tabta‘idu ‘anil-khathari', 'Kamu (L) menjauh daripada bahaya.'],
+          anti:  ['تَبْتَعِدِينَ', 'عَنِ الْغِيبَةِ', 'Anti tabta‘idiina ‘anil-ghiibati', 'Kamu (P) menjauhi mengumpat.'],
+          huwa:  ['يَبْتَعِدُ', 'عَنِ الْمَشَاكِلِ', 'Huwa yabta‘idu ‘anil-masyaakili', 'Dia (L) menjauhi masalah.'],
+          hiya:  ['تَبْتَعِدُ', 'عَنِ الضَّرَرِ', 'Hiya tabta‘idu ‘anidh-dharari', 'Dia (P) menjauhi kemudaratan.'],
+          nahnu: ['نَبْتَعِدُ', 'عَنِ الْمَعَاصِي', 'Nahnu nabta‘idu ‘anil-ma‘aashii', 'Kami menjauhi maksiat.']
+        },
+        quiz: { promptMs: 'Kami menjauhi maksiat.', hint: 'Pasangan wajib اِبْتَعَدَ ialah عَنِ.', tokens: ['نَحْنُ', 'نَبْتَعِدُ', 'عَنِ', 'الْمَعَاصِي'], distractors: ['إِلَى', 'يَبْتَعِدُ'], translit: 'Nahnu nabta‘idu ‘anil-ma‘aashii' }
+      },
+      { id: 'iqtaraba', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'social',
+        arabicFull: 'اِقْتَرَبَ', transliteration: 'Iqtaraba', meaning: 'Mendekat',
+        particleFull: 'مِنْ', particleMeaning: 'kepada / dari (titik didekati)',
+        formulaRule: 'Keunikan bahasa Arab: اِقْتَرَبَ tidak memakai إِلَى, sebaliknya memakai huruf jar مِنْ.',
+        wrongExampleFull: 'أَقْتَرِبُ إِلَى الْمَسْجِدِ ❌', rightExampleFull: 'أَقْتَرِبُ مِنَ الْمَسْجِدِ ✅',
+        conj: {
+          ana:   ['أَقْتَرِبُ', 'مِنَ الْمَسْجِدِ', 'Ana aqtaribu minal-masjidi', 'Saya mendekat ke masjid.'],
+          anta:  ['تَقْتَرِبُ', 'مِنَ الْهَدَفِ', 'Anta taqtaribu minal-hadafi', 'Kamu (L) mendekati matlamat.'],
+          anti:  ['تَقْتَرِبِينَ', 'مِنَ الْحَقِّ', 'Anti taqtaribiina minal-haqqi', 'Kamu (P) mendekati kebenaran.'],
+          huwa:  ['يَقْتَرِبُ', 'مِنَ الْبَابِ', 'Huwa yaqtaribu minal-baabi', 'Dia (L) mendekat ke pintu.'],
+          hiya:  ['تَقْتَرِبُ', 'مِنَ الْأُمِّ', 'Hiya taqtaribu minal-ummi', 'Dia (P) mendekat kepada ibu.'],
+          nahnu: ['نَقْتَرِبُ', 'مِنَ النَّجَاحِ', 'Nahnu naqtaribu minan-najaahi', 'Kami semakin hampir dengan kejayaan.']
+        },
+        quiz: { promptMs: 'Saya mendekat ke masjid.', hint: 'اِقْتَرَبَ berpasangan dengan مِنَ.', tokens: ['أَنَا', 'أَقْتَرِبُ', 'مِنَ', 'الْمَسْجِدِ'], distractors: ['إِلَى', 'يَقْتَرِبُ'], translit: 'Ana aqtaribu minal-masjidi' }
+      },
+      { id: 'saada', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'social',
+        arabicFull: 'سَاعَدَ', transliteration: 'Saa‘ada', meaning: 'Membantu / Menolong',
+        particleFull: 'فِي / عَلَى', particleMeaning: 'dalam (kerja dibantu)',
+        formulaRule: 'Orang yang dibantu terus menjadi objek, lalu bidang kerja digandingkan dengan فِي atau عَلَى.',
+        wrongExampleFull: 'أُسَاعِدُ أُمِّي الطَّبْخَ ❌', rightExampleFull: 'أُسَاعِدُ أُمِّي فِي الطَّبْخِ ✅',
+        conj: {
+          ana:   ['أُسَاعِدُ', 'أُمِّي فِي الطَّبْخِ', 'Ana usaa‘idu ummii fith-thabkhi', 'Saya membantu ibu memasak.'],
+          anta:  ['تُسَاعِدُ', 'الصَّدِيقَ فِي الدَّرْسِ', 'Anta tusaa‘idush-shadiiqa fid-darsi', 'Kamu (L) membantu rakan dalam pelajaran.'],
+          anti:  ['تُسَاعِدِينَ', 'الْأُخْتَ فِي التَّنْظِيفِ', 'Anti tusaa‘idiinal-ukhta fit-tanzhiifi', 'Kamu (P) membantu kakak mengemas.'],
+          huwa:  ['يُسَاعِدُ', 'الْفَقِيرَ بِالْمَالِ', 'Huwa yusaa‘idul-faqiira bil-maali', 'Dia (L) membantu fakir dengan harta.'],
+          hiya:  ['تُسَاعِدُ', 'الْجَدَّةَ فِي الْبَيْتِ', 'Hiya tusaa‘idul-jaddata fil-bayti', 'Dia (P) membantu nenek di rumah.'],
+          nahnu: ['نُسَاعِدُ', 'الْجِيرَانَ فِي الْخَيْرِ', 'Nahnu nusaa‘idul-jiiraana fil-khayri', 'Kami membantu jiran dalam kebaikan.']
+        },
+        quiz: { promptMs: 'Saya membantu ibu memasak.', hint: 'Gunakan فِي sebelum الطَّبْخِ.', tokens: ['أَنَا', 'أُسَاعِدُ', 'أُمِّي', 'فِي الطَّبْخِ'], distractors: ['عَنْ', 'يُسَاعِدُ'], translit: 'Ana usaa‘idu ummii fith-thabkhi' }
+      },
+      { id: 'daafaa', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'trophy',
+        arabicFull: 'دَافَعَ', transliteration: 'Daafa‘a', meaning: 'Membela / Mempertahankan',
+        particleFull: 'عَنْ', particleMeaning: 'terhadap / demi (pihak dibela)',
+        formulaRule: 'Kata دَافَعَ sentiasa berpasangan dengan huruf jar عَنْ.',
+        wrongExampleFull: 'أُدَافِعُ الْحَقَّ ❌', rightExampleFull: 'أُدَافِعُ عَنِ الْحَقِّ ✅',
+        conj: {
+          ana:   ['أُدَافِعُ', 'عَنِ الْحَقِّ', 'Ana udaafi‘u ‘anil-haqqi', 'Saya membela kebenaran.'],
+          anta:  ['تُدَافِعُ', 'عَنِ الْوَطَنِ', 'Anta tudaafi‘u ‘anil-wathani', 'Kamu (L) membela tanah air.'],
+          anti:  ['تُدَافِعِينَ', 'عَنِ الْمَظْلُومِ', 'Anti tudaafi‘iina ‘anil-mazhluumi', 'Kamu (P) membela yang dizalimi.'],
+          huwa:  ['يُدَافِعُ', 'عَنِ الْإِسْلَامِ', 'Huwa yudaafi‘u ‘anil-Islaami', 'Dia (L) membela Islam.'],
+          hiya:  ['تُدَافِعُ', 'عَنِ الْأُسْرَةِ', 'Hiya tudaafi‘u ‘anil-usrati', 'Dia (P) menjaga keluarga.'],
+          nahnu: ['نُدَافِعُ', 'عَنِ الْعَدَالَةِ', 'Nahnu nudaafi‘u ‘anil-‘adaalati', 'Kami membela keadilan.']
+        },
+        quiz: { promptMs: 'Saya membela kebenaran.', hint: 'Kata دَافَعَ wajib memakai عَنِ.', tokens: ['أَنَا', 'أُدَافِعُ', 'عَنِ', 'الْحَقِّ'], distractors: ['فِي', 'يُدَافِعُ'], translit: 'Ana udaafi‘u ‘anil-haqqi' }
+      },
+      { id: 'aamana', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'trophy',
+        arabicFull: 'آمَنَ', transliteration: 'Aamana', meaning: 'Beriman / Percaya',
+        particleFull: 'بِـ', particleMeaning: 'kepada (objek keimanan)',
+        formulaRule: 'Kata آمَنَ sentiasa digandingkan dengan huruf jar بِـ.',
+        wrongExampleFull: 'أُؤْمِنُ اللهَ ❌', rightExampleFull: 'أُؤْمِنُ بِاللهِ ✅',
+        conj: {
+          ana:   ['أُؤْمِنُ', 'بِاللهِ وَرَسُولِهِ', 'Ana u’minu billaahi wa rasuulihi', 'Saya beriman kepada Allah dan Rasul-Nya.'],
+          anta:  ['تُؤْمِنُ', 'بِالْقَدَرِ', 'Anta tu’minu bil-qadari', 'Kamu (L) beriman kepada qadar.'],
+          anti:  ['تُؤْمِنِينَ', 'بِالْيَوْمِ الْآخِرِ', 'Anti tu’miniina bil-yawmil-aakhiri', 'Kamu (P) beriman kepada hari akhirat.'],
+          huwa:  ['يُؤْمِنُ', 'بِالْقُرْآنِ الْكَرِيمِ', 'Huwa yu’minu bil-Qur’aanil-kariimi', 'Dia (L) beriman kepada Al-Quran yang mulia.'],
+          hiya:  ['تُؤْمِنُ', 'بِالْمَلَائِكَةِ', 'Hiya tu’minu bil-malaa’ikati', 'Dia (P) beriman kepada para malaikat.'],
+          nahnu: ['نُؤْمِنُ', 'بِاللهِ رَبًّا', 'Nahnu nu’minu billaahi rabban', 'Kami beriman kepada Allah sebagai Rabb.']
+        },
+        quiz: { promptMs: 'Kami beriman kepada Allah sebagai Rabb.', hint: 'Gunakan نُؤْمِنُ + بِاللهِ.', tokens: ['نَحْنُ', 'نُؤْمِنُ', 'بِاللهِ', 'رَبًّا'], distractors: ['عَنْ', 'يُؤْمِنُ'], translit: 'Nahnu nu’minu billaahi rabban' }
+      },
+      { id: 'amila', isPro: true, filterTag: 'Harian', category: 'Aktiviti Harian', icon: 'daily',
+        arabicFull: 'عَمِلَ', transliteration: '‘Amila', meaning: 'Bekerja',
+        particleFull: 'فِي', particleMeaning: 'di (tempat/organisasi kerja)',
+        formulaRule: 'Untuk menyatakan tempat kerja, عَمِلَ digandingkan dengan huruf jar فِي.',
+        wrongExampleFull: 'أَعْمَلُ الشَّرِكَةَ ❌', rightExampleFull: 'أَعْمَلُ فِي الشَّرِكَةِ ✅',
+        conj: {
+          ana:   ['أَعْمَلُ', 'فِي الشَّرِكَةِ', 'Ana a‘malu fisy-syarikati', 'Saya bekerja di syarikat.'],
+          anta:  ['تَعْمَلُ', 'فِي الْمُسْتَشْفَى', 'Anta ta‘malu fil-mustasyfaa', 'Kamu (L) bekerja di hospital.'],
+          anti:  ['تَعْمَلِينَ', 'فِي الْمَدْرَسَةِ', 'Anti ta‘maliina fil-madrasati', 'Kamu (P) bekerja di sekolah.'],
+          huwa:  ['يَعْمَلُ', 'فِي الْمَصْنَعِ', 'Huwa ya‘malu fil-mashna‘i', 'Dia (L) bekerja di kilang.'],
+          hiya:  ['تَعْمَلُ', 'فِي الْبَنْكِ', 'Hiya ta‘malu fil-banki', 'Dia (P) bekerja di bank.'],
+          nahnu: ['نَعْمَلُ', 'فِي الْمَكْتَبِ', 'Nahnu na‘malu fil-maktabi', 'Kami bekerja di pejabat.']
+        },
+        quiz: { promptMs: 'Saya bekerja di syarikat.', hint: 'Gunakan فِي sebelum الشَّرِكَةِ.', tokens: ['أَنَا', 'أَعْمَلُ', 'فِي', 'الشَّرِكَةِ'], distractors: ['عَلَى', 'يَعْمَلُ'], translit: 'Ana a‘malu fisy-syarikati' }
+      },
+      { id: 'qaraa', isPro: true, filterTag: 'Belajar', category: 'Belajar & Komunikasi', icon: 'study',
+        arabicFull: 'قَرَأَ', transliteration: 'Qara’a', meaning: 'Membaca',
+        particleFull: 'فِي', particleMeaning: 'di / tentang (tempat membaca)',
+        formulaRule: 'Kata قَرَأَ terus bertemu bahan bacaan, lalu memakai فِي untuk tempat atau topik.',
+        wrongExampleFull: 'أَقْرَأُ الْكِتَابُ ❌', rightExampleFull: 'أَقْرَأُ الْكِتَابَ فِي الْمَكْتَبَةِ ✅',
+        conj: {
+          ana:   ['أَقْرَأُ', 'الْقُرْآنَ كُلَّ يَوْمٍ', 'Ana aqra’ul-Qur’aana kulla yawmin', 'Saya membaca Al-Quran setiap hari.'],
+          anta:  ['تَقْرَأُ', 'الْكِتَابَ فِي الْمَكْتَبَةِ', 'Anta taqra’ul-kitaaba fil-maktabati', 'Kamu (L) membaca buku di perpustakaan.'],
+          anti:  ['تَقْرَئِينَ', 'الْمَجَلَّةَ فِي الْغُرْفَةِ', 'Anti taqra’iinal-majallata fil-ghurfati', 'Kamu (P) membaca majalah di bilik.'],
+          huwa:  ['يَقْرَأُ', 'الْجَرِيدَةَ صَبَاحًا', 'Huwa yaqra’ul-jariidata shabaahan', 'Dia (L) membaca akhbar pada waktu pagi.'],
+          hiya:  ['تَقْرَأُ', 'الْقِصَّةَ الْمُفِيدَةَ', 'Hiya taqra’ul-qishshatal-mufiidati', 'Dia (P) membaca kisah yang bermanfaat.'],
+          nahnu: ['نَقْرَأُ', 'الدَّرْسَ مَعًا', 'Nahnu naqra’ud-darsa ma‘an', 'Kami membaca pelajaran bersama-sama.']
+        },
+        quiz: { promptMs: 'Kami membaca pelajaran bersama-sama.', hint: 'Gunakan نَقْرَأُ untuk pelaku Kami.', tokens: ['نَحْنُ', 'نَقْرَأُ', 'الدَّرْسَ', 'مَعًا'], distractors: ['يَقْرَأُ', 'عَنْ'], translit: 'Nahnu naqra’ud-darsa ma‘an' }
+      },
+      { id: 'istamaa', isPro: true, filterTag: 'Belajar', category: 'Belajar & Komunikasi', icon: 'study',
+        arabicFull: 'اِسْتَمَعَ', transliteration: 'Istama‘a', meaning: 'Mendengar / Menyimak',
+        particleFull: 'إِلَى', particleMeaning: 'kepada (suara didengari)',
+        formulaRule: 'Kata اِسْتَمَعَ wajib berpasangan dengan huruf jar إِلَى.',
+        wrongExampleFull: 'أَسْتَمِعُ الْأُسْتَاذَ ❌', rightExampleFull: 'أَسْتَمِعُ إِلَى الْأُسْتَاذِ ✅',
+        conj: {
+          ana:   ['أَسْتَمِعُ', 'إِلَى تِلَاوَةِ الْقُرْآنِ', 'Ana astami‘u ilaa tilaawatil-Qur’aani', 'Saya menyimak tilawah Al-Quran.'],
+          anta:  ['تَسْتَمِعُ', 'إِلَى الشَّرْحِ', 'Anta tastami‘u ilasy-syarhi', 'Kamu (L) mendengar penerangan.'],
+          anti:  ['تَسْتَمِعِينَ', 'إِلَى النَّصِيحَةِ', 'Anti tastami‘iina ilan-nashiihati', 'Kamu (P) mendengar nasihat.'],
+          huwa:  ['يَسْتَمِعُ', 'إِلَى الْأَخْبَارِ', 'Huwa yastami‘u ilal-akhbaari', 'Dia (L) mendengar berita.'],
+          hiya:  ['تَسْتَمِعُ', 'إِلَى الْمُحَاضَرَةِ', 'Hiya tastami‘u ilal-muhaadharati', 'Dia (P) menyimak ceramah.'],
+          nahnu: ['نَسْتَمِعُ', 'إِلَى كَلَامِ الْأُسْتَاذِ', 'Nahnu nastami‘u ilaa kalaamil-ustaadzi', 'Kami menyimak kata-kata ustaz.']
+        },
+        quiz: { promptMs: 'Kamu (L) mendengar penerangan.', hint: 'Kata اِسْتَمَعَ wajib memakai إِلَى.', tokens: ['أَنْتَ', 'تَسْتَمِعُ', 'إِلَى', 'الشَّرْحِ'], distractors: ['مِنْ', 'أَسْتَمِعُ'], translit: 'Anta tastami‘u ilasy-syarhi' }
+      },
+      { id: 'tawakkala', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'trophy',
+        arabicFull: 'تَوَكَّلَ', transliteration: 'Tawakkala', meaning: 'Bertawakal / Berserah Diri',
+        particleFull: 'عَلَى', particleMeaning: 'kepada (tempat bergantung)',
+        formulaRule: 'Kata تَوَكَّلَ sentiasa digandingkan dengan huruf jar عَلَى.',
+        wrongExampleFull: 'أَتَوَكَّلُ إِلَى اللهِ ❌', rightExampleFull: 'أَتَوَكَّلُ عَلَى اللهِ ✅',
+        conj: {
+          ana:   ['أَتَوَكَّلُ', 'عَلَى اللهِ فِي كُلِّ أَمْرٍ', 'Ana atawakkalu ‘alallaahi fii kulli amrin', 'Saya bertawakal kepada Allah dalam setiap urusan.'],
+          anta:  ['تَتَوَكَّلُ', 'عَلَى اللهِ دَائِمًا', 'Anta tatawakkalu ‘alallaahi daa’iman', 'Kamu (L) sentiasa bertawakal kepada Allah.'],
+          anti:  ['تَتَوَكَّلِينَ', 'عَلَى اللهِ الْكَرِيمِ', 'Anti tatawakkaliina ‘alallaahil-kariimi', 'Kamu (P) bertawakal kepada Allah Yang Maha Pemurah.'],
+          huwa:  ['يَتَوَكَّلُ', 'عَلَى رَبِّهِ', 'Huwa yatawakkalu ‘alaa rabbihi', 'Dia (L) bertawakal kepada Rabb-nya.'],
+          hiya:  ['تَتَوَكَّلُ', 'عَلَى اللهِ بَعْدَ السَّعْيِ', 'Hiya tatawakkalu ‘alallaahi ba‘das-sa‘yi', 'Dia (P) bertawakal kepada Allah selepas berusaha.'],
+          nahnu: ['نَتَوَكَّلُ', 'عَلَى اللهِ وَحْدَهُ', 'Nahnu natawakkalu ‘alallaahi wahdahu', 'Kami bertawakal kepada Allah semata-mata.']
+        },
+        quiz: { promptMs: 'Kami bertawakal kepada Allah semata-mata.', hint: 'Pasangan wajib تَوَكَّلَ ialah عَلَى.', tokens: ['نَحْنُ', 'نَتَوَكَّلُ', 'عَلَى اللهِ', 'وَحْدَهُ'], distractors: ['فِي', 'يَتَوَكَّلُ'], translit: 'Nahnu natawakkalu ‘alallaahi wahdahu' }
+      },
+      { id: 'hafizha', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'study',
+        arabicFull: 'حَافَظَ', transliteration: 'Haafazha', meaning: 'Menjaga / Memelihara',
+        particleFull: 'عَلَى', particleMeaning: 'atas (perkara dijaga rutin)',
+        formulaRule: 'Untuk menjaga ibadah, masa atau kesihatan secara konsisten, حَافَظَ wajib digandingkan dengan عَلَى.',
+        wrongExampleFull: 'أُحَافِظُ الصَّلَاةَ ❌', rightExampleFull: 'أُحَافِظُ عَلَى الصَّلَاةِ ✅',
+        conj: {
+          ana:   ['أُحَافِظُ', 'عَلَى الصَّلَاةِ الْخَمْسِ', 'Ana uhaafizhu ‘alash-shalaatil-khamsi', 'Saya menjaga solat lima waktu.'],
+          anta:  ['تُحَافِظُ', 'عَلَى الْوَقْتِ', 'Anta tuhaafizhu ‘alal-waqti', 'Kamu (L) menjaga masa dengan berdisiplin.'],
+          anti:  ['تُحَافِظِينَ', 'عَلَى الْحِجَابِ', 'Anti tuhaafizhiina ‘alal-hijaabi', 'Kamu (P) menjaga hijab.'],
+          huwa:  ['يُحَافِظُ', 'عَلَى النَّظَافَةِ', 'Huwa yuhaafizhu ‘alan-nazhaafati', 'Dia (L) menjaga kebersihan.'],
+          hiya:  ['تُحَافِظُ', 'عَلَى الصِّحَّةِ', 'Hiya tuhaafizhu ‘alash-shihhati', 'Dia (P) menjaga kesihatan.'],
+          nahnu: ['نُحَافِظُ', 'عَلَى الْبِيئَةِ', 'Nahnu nuhaafizhu ‘alal-bii’ati', 'Kami menjaga alam sekitar.']
+        },
+        quiz: { promptMs: 'Kami menjaga alam sekitar.', hint: 'Kata حَافَظَ wajib digandingkan dengan عَلَى.', tokens: ['نَحْنُ', 'نُحَافِظُ', 'عَلَى', 'الْبِيئَةِ'], distractors: ['مِنْ', 'يُحَافِظُ'], translit: 'Nahnu nuhaafizhu ‘alal-bii’ati' }
+      },
+      { id: 'syakara', isPro: true, filterTag: 'Sosial', category: 'Ibadah & Sosial', icon: 'trophy',
+        arabicFull: 'شَكَرَ', transliteration: 'Syakara', meaning: 'Berterima Kasih / Bersyukur',
+        particleFull: 'عَلَى', particleMeaning: 'atas (nikmat atau bantuan)',
+        formulaRule: 'Pihak yang disyukuri terus menjadi objek, lalu sebab terima kasih digandingkan dengan عَلَى.',
+        wrongExampleFull: 'أَشْكُرُكَ الْمُسَاعَدَةَ ❌', rightExampleFull: 'أَشْكُرُكَ عَلَى الْمُسَاعَدَةِ ✅',
+        conj: {
+          ana:   ['أَشْكُرُ', 'اللهَ عَلَى النِّعْمَةِ', 'Ana asykurullaaha ‘alan-ni‘mati', 'Saya bersyukur kepada Allah atas nikmat-Nya.'],
+          anta:  ['تَشْكُرُ', 'الْأُسْتَاذَ عَلَى التَّعْلِيمِ', 'Anta tasykurul-ustaadza ‘alat-ta‘liimi', 'Kamu (L) berterima kasih kepada ustaz atas pengajarannya.'],
+          anti:  ['تَشْكُرِينَ', 'الصَّدِيقَةَ عَلَى الْهَدِيَّةِ', 'Anti tasykuriinash-shadiiqata ‘alal-hadiyyati', 'Kamu (P) berterima kasih kepada rakan atas hadiahnya.'],
+          huwa:  ['يَشْكُرُ', 'الْوَالِدَيْنِ عَلَى الرِّعَايَةِ', 'Huwa yasykurul-waalidayni ‘alar-ri‘aayati', 'Dia (L) berterima kasih kepada ibu bapa atas penjagaannya.'],
+          hiya:  ['تَشْكُرُ', 'الْجَارَةَ عَلَى الطَّعَامِ', 'Hiya tasykurul-jaarata ‘alath-tha‘aami', 'Dia (P) berterima kasih kepada jiran atas makanannya.'],
+          nahnu: ['نَشْكُرُ', 'اللهَ عَلَى الصِّحَّةِ', 'Nahnu nasykurullaaha ‘alash-shihhati', 'Kami bersyukur kepada Allah atas kesihatan.']
+        },
+        quiz: { promptMs: 'Kami bersyukur kepada Allah atas kesihatan.', hint: 'Gunakan عَلَى sebelum الصِّحَّةِ.', tokens: ['نَحْنُ', 'نَشْكُرُ اللهَ', 'عَلَى', 'الصِّحَّةِ'], distractors: ['فِي', 'يَشْكُرُ'], translit: 'Nahnu nasykurullaaha ‘alash-shihhati' }
+      },
+      { id: 'tadhahika', isPro: true, filterTag: 'Perasaan', category: 'Perasaan & Fikiran', icon: 'emotion',
+        arabicFull: 'ضَحِكَ', transliteration: 'Dhahika', meaning: 'Ketawa',
+        particleFull: 'مِنْ', particleMeaning: 'kerana / atas (perkara lucu)',
+        formulaRule: 'Kata ضَحِكَ berpasangan dengan huruf jar مِنْ.',
+        wrongExampleFull: 'أَضْحَكُ النُّكْتَةَ ❌', rightExampleFull: 'أَضْحَكُ مِنَ النُّكْتَةِ ✅',
+        conj: {
+          ana:   ['أَضْحَكُ', 'مِنَ النُّكْتَةِ الْجَمِيلَةِ', 'Ana adhhaku minan-nuktatil-jamiilati', 'Saya ketawa kerana jenaka yang lucu itu.'],
+          anta:  ['تَضْحَكُ', 'مِنَ الْقِصَّةِ', 'Anta tadhhaku minal-qishshati', 'Kamu (L) ketawa kerana cerita itu.'],
+          anti:  ['تَضْحَكِينَ', 'بِسُرُورٍ', 'Anti tadhhakiina bisuruurin', 'Kamu (P) ketawa dengan gembira.'],
+          huwa:  ['يَضْحَكُ', 'مِنَ الْمَوْقِفِ', 'Huwa yadhhaku minal-mawqifi', 'Dia (L) ketawa kerana situasi itu.'],
+          hiya:  ['تَضْحَكُ', 'مَعَ أَصْدِقَائِهَا', 'Hiya tadhhaku ma‘a ashdiqaa’ihaa', 'Dia (P) ketawa bersama rakan-rakannya.'],
+          nahnu: ['نَضْحَكُ', 'مِنَ الطُّرْفَةِ', 'Nahnu nadhhaku minath-thurfati', 'Kami ketawa kerana kisah lucu itu.']
+        },
+        quiz: { promptMs: 'Kamu (L) ketawa kerana cerita itu.', hint: 'Gunakan مِنَ sebelum الْقِصَّةِ.', tokens: ['أَنْتَ', 'تَضْحَكُ', 'مِنَ', 'الْقِصَّةِ'], distractors: ['إِلَى', 'يَضْحَكُ'], translit: 'Anta tadhhaku minal-qishshati' }
+      }
+    ];
+
+    const VOCAB_DATA = RAW_VOCAB_LIST.map(buildVocabEntry);
+    const QUIZ_QUESTIONS = VOCAB_DATA.map(v => ({ ...v.quiz, vocabId: v.id, isPro: v.isPro }));
+
+    // Application state
+    let appState = {
+      currentTab: 'home', selectedVocabId: 'bahatha', selectedDhamir: 'ana',
+      showHarakat: true, isPro: false, streak: 5, xp: 120,
+      dailyGoalDone: 2, dailyGoalTotal: 3, selectedPlan: 'yearly',
+      selectedPayment: "Touch 'n Go", homeSearchQuery: '', homeFilter: 'Semua',
+      searchQuery: '', quizIndex: 0, quizSelectedTokens: [], quizShuffledPool: [],
+      quizChecked: false, quizIsCorrect: false, audioSpeed: 0.9,
+      audioStatus: 'checking', audioStatusText: 'Menyemak enjin suara Arab...',
+      audioActiveContext: null, highlightedWordIndex: -1, availableArabicVoice: null
+    };
+
+    // Initialize and shuffle sentence-building quiz tokens
+    function initQuizQuestion(idx) {
+      const q = QUIZ_QUESTIONS[idx % QUIZ_QUESTIONS.length];
+      const combined = [...q.tokens, ...q.distractors].map((word, i) => ({ id: i, word, used: false }));
+      for (let i = combined.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [combined[i], combined[j]] = [combined[j], combined[i]];
+      }
+      appState.quizShuffledPool = combined;
+      appState.quizSelectedTokens = [];
+      appState.quizChecked = false;
+      appState.quizIsCorrect = false;
+    }
+    initQuizQuestion(0);
+
+    let audioCtx = null, fallbackTimers = [], ttsWatchdogTimer = null;
+
+    // Detect native or browser Arabic TTS voice availability
+    function detectArabicVoice() {
+      if (window.KalamNative && typeof window.KalamNative.speakArabic === 'function') {
+        appState.audioStatus = 'tts_ready';
+        appState.audioStatusText = 'Sedia dimainkan (TTS Asli Android)';
+        return;
+      }
+      if (!('speechSynthesis' in window)) {
+        appState.audioStatus = 'fallback_ready';
+        appState.audioStatusText = 'Mod Simulasi Rentak';
+        return;
+      }
+      const voices = window.speechSynthesis.getVoices();
+      const arVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar'));
+      if (arVoice) {
+        appState.availableArabicVoice = arVoice;
+        appState.audioStatus = 'tts_ready';
+        appState.audioStatusText = `Sedia dimainkan (TTS Arab: ${arVoice.lang})`;
+      } else {
+        appState.audioStatus = 'fallback_ready';
+        appState.audioStatusText = 'Sedia (Simulasi Rentak Suku Kata)';
+      }
+    }
+    detectArabicVoice();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = () => { detectArabicVoice(); renderApp(); };
+    }
+
+    // Stop active TTS or Web Audio fallback timers
+    function stopAllAudioSimulation() {
+      if (window.KalamNative && typeof window.KalamNative.stopAudio === 'function') {
+        try { window.KalamNative.stopAudio(); } catch (e) {}
+      }
+      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      clearTimeout(ttsWatchdogTimer);
+      fallbackTimers.forEach(t => clearTimeout(t));
+      fallbackTimers = [];
+      appState.highlightedWordIndex = -1;
+      appState.audioActiveContext = null;
+    }
+
+    // Toggle between normal (1.0x) and slow (0.75x) speech playback
+    function toggleAudioSpeed() {
+      appState.audioSpeed = appState.audioSpeed === 0.9 ? 0.65 : 0.9;
+      showToast('🎚️', `Kelajuan Sebutan: ${appState.audioSpeed === 0.9 ? 'Normal (1.0x)' : 'Perlahan (0.75x)'}`);
+      renderApp();
+    }
+
+    // Synthesize gentle Web Audio API tone for syllable simulation
+    function playWebAudioTone(freq = 520, duration = 0.12, type = 'sine', gainVal = 0.14) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return false;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, audioCtx.currentTime + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + duration + 0.01);
+        return true;
+      } catch (err) { return false; }
+    }
+
+    // Fallback syllable-by-syllable simulation when Arabic TTS is unavailable
+    function runFallbackSyllableSimulation(text, contextId = 'sentence') {
+      stopAllAudioSimulation();
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const stepMs = appState.audioSpeed === 0.65 ? 650 : 450;
+      appState.audioStatus = 'playing_fallback';
+      appState.audioStatusText = 'Memainkan simulasi rentak suku kata...';
+      appState.audioActiveContext = contextId;
+      playWebAudioTone(587.33, 0.14, 'triangle', 0.16);
+      words.forEach((word, idx) => {
+        fallbackTimers.push(setTimeout(() => {
+          appState.highlightedWordIndex = idx;
+          playWebAudioTone(440 + ((word.length % 4) * 55), 0.16, 'sine', 0.15);
+          renderApp();
+        }, idx * stepMs));
+      });
+      fallbackTimers.push(setTimeout(() => {
+        appState.highlightedWordIndex = -1;
+        appState.audioActiveContext = null;
+        detectArabicVoice();
+        renderApp();
+      }, words.length * stepMs + 220));
+      renderApp();
+    }
+
+    // Speak Arabic text using Android bridge, Web Speech API, or fallback simulation
+    function speakArabic(text, btnEl = null, contextId = 'sentence') {
+      if (btnEl) {
+        btnEl.classList.add('audio-playing', 'ring-2', 'ring-amber-400');
+        setTimeout(() => btnEl.classList.remove('audio-playing', 'ring-2', 'ring-amber-400'), 1100);
+      }
+      stopAllAudioSimulation();
+      if (window.KalamNative && typeof window.KalamNative.speakArabic === 'function') {
+        const res = window.KalamNative.speakArabic(text);
+        if (res === 'NO_AR_PACK') {
+          appState.audioStatus = 'fallback_ready';
+          appState.audioStatusText = 'Pek suara Arab belum dimuat turun';
+          showToast('⚠️', 'Muat turun suara Arab di Tetapan > Teks-ke-pertuturan.');
+          runFallbackSyllableSimulation(text, contextId);
+          return;
+        }
+        appState.audioStatus = 'playing_tts';
+        appState.audioStatusText = 'Memainkan via TTS Asli Android...';
+        appState.audioActiveContext = contextId;
+        showToast('🔊', `Memainkan: "${text}"`);
+        renderApp();
+        setTimeout(() => { appState.audioActiveContext = null; detectArabicVoice(); renderApp(); }, 1600);
+        return;
+      }
+      if ('speechSynthesis' in window) {
+        let hasStarted = false;
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'ar-SA';
+        utterance.rate = appState.audioSpeed;
+        if (appState.availableArabicVoice) utterance.voice = appState.availableArabicVoice;
+        appState.audioStatus = 'playing_tts';
+        appState.audioStatusText = 'Memainkan suara Arab (TTS)...';
+        appState.audioActiveContext = contextId;
+        renderApp();
+        utterance.onstart = () => { hasStarted = true; clearTimeout(ttsWatchdogTimer); };
+        utterance.onend = () => { clearTimeout(ttsWatchdogTimer); appState.audioActiveContext = null; detectArabicVoice(); renderApp(); };
+        utterance.onerror = () => { clearTimeout(ttsWatchdogTimer); runFallbackSyllableSimulation(text, contextId); };
+        try { window.speechSynthesis.speak(utterance); } catch (err) { runFallbackSyllableSimulation(text, contextId); return; }
+        ttsWatchdogTimer = setTimeout(() => { if (!hasStarted) runFallbackSyllableSimulation(text, contextId); }, 600);
+      } else {
+        runFallbackSyllableSimulation(text, contextId);
+      }
+    }
+
+    // Render live audio engine status pill
+    function renderAudioStatusBadge() {
+      const isPlaying = appState.audioStatus === 'playing_tts' || appState.audioStatus === 'playing_fallback';
+      const isTTS = appState.audioStatus === 'tts_ready' || appState.audioStatus === 'playing_tts';
+      const badgeColor = isPlaying ? 'bg-amber-400 text-emerald-950 border-amber-300'
+        : isTTS ? 'bg-emerald-500/20 text-emerald-100 border-emerald-400/30'
+        : 'bg-white/10 text-amber-200 border-white/15';
+      return `<div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-[10px] font-bold ${badgeColor}">${isPlaying ? `<span class="inline-flex items-end gap-[2px] h-3.5"><span class="w-[2.5px] bg-current rounded-full eq-bar-1"></span><span class="w-[2.5px] bg-current rounded-full eq-bar-2"></span><span class="w-[2.5px] bg-current rounded-full eq-bar-3"></span></span>` : `<span class="w-2 h-2 rounded-full ${isTTS ? 'bg-emerald-400' : 'bg-amber-400'}"></span>`}<span class="truncate max-w-[205px]">${appState.audioStatusText}</span></div>`;
+    }
+
+    // Display non-blocking toast notification
+    let toastTimer = null;
+    function showToast(icon, message) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-msg').textContent = message;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2800);
+    }
+
+    // Navigate between tabs or open a vocabulary detail view
+    function navigateTo(tab, vocabId = null) {
+      if (vocabId) {
+        const target = VOCAB_DATA.find(v => v.id === vocabId);
+        if (target && target.isPro && !appState.isPro) {
+          showToast('🔒', 'Bahan khusus KalamPro! Buka akses 400+ kosakata.');
+          appState.currentTab = 'pro'; updateBottomNavUI('pro'); renderApp(); return;
+        }
+        appState.selectedVocabId = vocabId; appState.selectedDhamir = 'ana';
+      }
+      appState.currentTab = tab;
+      updateBottomNavUI(tab === 'detail' ? 'home' : tab);
+      renderApp();
+      const vp = document.getElementById('app-viewport');
+      if (vp) vp.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Update bottom navigation active pill state
+    function updateBottomNavUI(activeTab) {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        const pill = btn.querySelector('.nav-pill');
+        const label = btn.querySelector('span');
+        if (target === activeTab) {
+          btn.classList.remove('text-slate-500'); btn.classList.add('text-emerald-700');
+          pill.classList.add('bg-emerald-100'); label.classList.add('font-bold');
+        } else {
+          btn.classList.add('text-slate-500'); btn.classList.remove('text-emerald-700');
+          pill.classList.remove('bg-emerald-100'); label.classList.remove('font-bold');
+        }
+      });
+      const proDot = document.getElementById('nav-pro-dot');
+      const proLabel = document.getElementById('nav-pro-label');
+      if (proDot && proLabel) {
+        proDot.classList.toggle('hidden', appState.isPro);
+        proLabel.textContent = appState.isPro ? 'Akaun PRO' : 'Naik Taraf Pro';
+      }
+    }
+
+    function toggleHarakat() {
+      appState.showHarakat = !appState.showHarakat;
+      showToast(appState.showHarakat ? '📖' : '👁️', appState.showHarakat ? 'Mod Baris Penuh Aktif' : 'Mod Tanpa Baris Aktif');
+      renderApp();
+    }
+
+    function setHomeFilter(tag) { appState.homeFilter = tag; renderApp(); }
+
+    function handleHomeSearch(val) {
+      appState.homeSearchQuery = val; renderApp();
+      const el = document.getElementById('home-search-input');
+      if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+    }
+
+    function renderApp() {
+      const vp = document.getElementById('app-viewport');
+      if (!vp) return;
+      try {
+        const views = { home: renderHomeScreen, detail: renderDetailScreen, quiz: renderQuizScreen, dictionary: renderDictionaryScreen, pro: renderProScreen };
+        vp.innerHTML = (views[appState.currentTab] || renderHomeScreen)();
+      } catch (err) {
+        vp.innerHTML = `<div class="p-6 text-center text-sm text-red-700 bg-red-50 m-4 rounded-2xl border border-red-200">Ralat paparan: ${err.message}</div>`;
+      }
+    }
+
+    function renderHomeScreen() {
+      const progressPct = Math.min(100, Math.round((appState.dailyGoalDone / appState.dailyGoalTotal) * 100));
+      const filterTabs = ['Semua', 'Percuma', 'Pro', 'Harian', 'Belajar', 'Perjalanan', 'Perasaan', 'Sosial'];
+      const q = appState.homeSearchQuery.toLowerCase().trim();
+      const filtered = VOCAB_DATA.filter(item => {
+        const match = !q || item.meaning.toLowerCase().includes(q) || item.transliteration.toLowerCase().includes(q) || item.arabicPlain.includes(q) || item.particlePlain.includes(q);
+        if (!match) return false;
+        if (appState.homeFilter === 'Semua') return true;
+        if (appState.homeFilter === 'Percuma') return !item.isPro;
+        if (appState.homeFilter === 'Pro') return item.isPro;
+        return item.filterTag === appState.homeFilter;
+      });
+
+      return `
+        <div class="bg-islamic-pattern text-white px-5 pt-5 pb-6 rounded-b-[2rem] shadow-lg">
+          <div class="flex items-center justify-between mb-3.5">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-emerald-200">Assalamualaikum, Pelajar!</span>
+                ${appState.isPro ? '<span class="bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">PRO AKTIF ✨</span>' : '<span class="bg-white/15 text-emerald-100 text-[10px] font-semibold px-2 py-0.5 rounded-full">Versi Percuma</span>'}
+              </div>
+              <h1 class="text-xl font-extrabold tracking-tight mt-0.5 flex items-center gap-1.5">KalamPro <span class="font-arabic text-amber-300 text-lg font-normal">كَلَامٌ</span></h1>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl flex items-center gap-1"><span>🔥</span><span class="text-xs font-extrabold text-amber-300">${appState.streak}</span></div>
+              <div class="bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-2xl flex items-center gap-1"><span>⭐</span><span class="text-xs font-extrabold text-white">${appState.xp}</span></div>
+            </div>
+          </div>
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-1.5">
+                <span class="font-semibold text-emerald-100">Sasaran Harian Konteks Ayat</span>
+                <span class="font-extrabold text-amber-300">${appState.dailyGoalDone}/${appState.dailyGoalTotal} Kata</span>
+              </div>
+              <div class="w-full h-2 bg-emerald-950/60 rounded-full overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-amber-400 to-amber-300 rounded-full" style="width:${progressPct}%"></div>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px]">
+              <span class="text-emerald-200 font-medium">Bank Kosakata Aktif:</span>
+              <span class="font-extrabold text-amber-300">${VOCAB_DATA.length} / 400+ Kosakata • ${VOCAB_DATA.length * 6} Ayat</span>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 pt-4 space-y-3.5">
+          <div class="bg-white border border-slate-200/80 rounded-2xl p-3 flex items-center justify-between shadow-sm">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-arabic text-xl font-bold">بَـ</div>
+              <div><div class="text-xs font-bold text-slate-800">Paparan Baris (Harakat)</div><div class="text-[11px] text-slate-500">${appState.showHarakat ? 'Baris Penuh (Mudah dibaca)' : 'Tanpa Baris (Uji kemahiran)'}</div></div>
+            </div>
+            <button onclick="toggleHarakat()" class="px-3 py-1.5 rounded-xl text-xs font-bold ${appState.showHarakat ? 'bg-emerald-700 text-white' : 'bg-slate-200 text-slate-700'}">${appState.showHarakat ? 'ON' : 'OFF'}</button>
+          </div>
+          <div class="space-y-2">
+            <div class="relative">
+              <input id="home-search-input" type="text" value="${appState.homeSearchQuery}" oninput="handleHomeSearch(this.value)" placeholder="Cari kosakata (cth: mencari, duduk, pergi)..." class="w-full bg-white border border-slate-200 text-xs font-medium pl-9 pr-8 py-2.5 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            </div>
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              ${filterTabs.map(tab => `<button onclick="setHomeFilter('${tab}')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold ${appState.homeFilter === tab ? 'bg-emerald-800 text-white' : 'bg-white text-slate-600 border border-slate-200'}">${tab}</button>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between">
+            <div><h2 class="text-sm font-extrabold text-slate-900">Senarai Kosakata (${filtered.length})</h2><p class="text-[11px] text-slate-500">Ketik kad untuk simulasi 6 pelaku &amp; audio</p></div>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full">${appState.isPro ? '25/25 Terbuka ✨' : '6 Percuma • 19 Pro'}</span>
+          </div>
+          <div class="space-y-3">
+            ${filtered.map(item => {
+              const locked = item.isPro && !appState.isPro;
+              return `
+                <div onclick="navigateTo('detail', '${item.id}')" class="bg-white rounded-2xl p-4 border ${locked ? 'border-amber-200/90 bg-gradient-to-br from-white to-amber-50/40' : 'border-slate-200/90'} shadow-sm cursor-pointer">
+                  <div class="flex items-center justify-between gap-3">
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center gap-1.5 mb-1 flex-wrap">
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${locked ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-700'}">${item.category}</span>
+                        ${locked ? '<span class="text-[10px] font-extrabold bg-amber-500 text-white px-2 py-0.5 rounded-md">🔒 PRO</span>' : '<span class="text-[10px] font-bold bg-emerald-600 text-white px-2 py-0.5 rounded-md">PERCUMA</span>'}
+                      </div>
+                      <div class="flex items-baseline gap-2"><h3 class="text-base font-extrabold text-slate-900">${item.meaning}</h3><span class="text-xs text-slate-400">(${item.transliteration})</span></div>
+                      <div class="mt-2 inline-flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg text-xs"><span class="text-slate-500">Wajib Ganding:</span><span class="arabic-text font-bold text-emerald-800 text-sm">${appState.showHarakat ? item.particleFull : item.particlePlain}</span></div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 px-3.5 py-2 rounded-2xl shrink-0"><div class="arabic-display text-2xl font-bold text-emerald-950">${appState.showHarakat ? item.arabicFull : item.arabicPlain}</div></div>
+                  </div>
+                  <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                    <div class="truncate text-[11px] text-slate-500">Contoh: <span class="italic">"${item.conjugations.ana.ms}"</span></div>
+                    <div class="arabic-text text-sm font-bold text-slate-700 shrink-0 ${locked ? 'blur-[2.5px] select-none' : ''}">${appState.showHarakat ? item.conjugations.ana.sentenceFull : item.conjugations.ana.sentencePlain}</div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+
+    function renderDetailScreen() {
+      const item = VOCAB_DATA.find(v => v.id === appState.selectedVocabId) || VOCAB_DATA[0];
+      const conj = item.conjugations[appState.selectedDhamir];
+      const dhamirKeys = [
+        { key: 'ana', labelAr: 'أَنَا', labelMs: 'Saya' },
+        { key: 'anta', labelAr: 'أَنْتَ', labelMs: 'Kamu (L)' },
+        { key: 'anti', labelAr: 'أَنْتِ', labelMs: 'Kamu (P)' },
+        { key: 'huwa', labelAr: 'هُوَ', labelMs: 'Dia (L)' },
+        { key: 'hiya', labelAr: 'هِيَ', labelMs: 'Dia (P)' },
+        { key: 'nahnu', labelAr: 'نَحْنُ', labelMs: 'Kami' }
+      ];
+      const words = (appState.showHarakat ? conj.sentenceFull : conj.sentencePlain).split(/\s+/);
+      const isSentenceActive = appState.audioActiveContext === 'sentence';
+      return `
+        <div class="sticky top-0 z-20 bg-white/95 backdrop-blur-md px-4 py-3 border-b border-slate-200/80 flex items-center justify-between">
+          <button onclick="navigateTo('home')" class="text-xs font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">‹ Kembali</button>
+          <span class="text-xs font-extrabold text-emerald-800">Pembina Ayat</span>
+          <button onclick="toggleHarakat()" class="text-[11px] font-bold px-2.5 py-1.5 rounded-xl border ${appState.showHarakat ? 'border-emerald-600 text-emerald-700 bg-emerald-50' : 'border-slate-300 text-slate-600'}">${appState.showHarakat ? 'Baris: ON' : 'Baris: OFF'}</button>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm text-center">
+            <span class="inline-block text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full mb-2">${item.category}</span>
+            <div class="my-1">${item.illustration}</div>
+            <div class="flex items-center justify-center gap-3 mt-2">
+              <div class="arabic-display text-4xl font-bold text-emerald-950">${appState.showHarakat ? item.arabicFull : item.arabicPlain}</div>
+              <button onclick="speakArabic('${item.arabicFull}', this, 'word')" class="w-10 h-10 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">🔊</button>
+            </div>
+            <p class="text-sm font-extrabold text-slate-800 mt-1">${item.meaning} <span class="font-normal text-slate-400">(${item.transliteration})</span></p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center gap-2"><span class="bg-amber-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-md uppercase">Rumus Wajib</span><h3 class="text-xs font-extrabold text-amber-950">Pasangan Huruf Jar</h3></div>
+            <p class="text-xs text-amber-900/90 leading-relaxed">${item.formulaRule}</p>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <div class="bg-red-50 border border-red-200 px-3 py-1.5 rounded-xl flex items-center justify-between"><span class="text-[11px] font-semibold text-red-700">Elakkan:</span><span class="arabic-text font-bold text-red-800">${item.wrongExampleFull}</span></div>
+              <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl flex items-center justify-between"><span class="text-[11px] font-semibold text-emerald-700">Tepat:</span><span class="arabic-text font-bold text-emerald-900">${item.rightExampleFull}</span></div>
+            </div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-3xl p-4 shadow-sm space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              ${dhamirKeys.map(d => `<button onclick="appState.selectedDhamir='${d.key}'; renderApp();" class="py-2 px-2 rounded-xl border text-center ${appState.selectedDhamir === d.key ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-slate-50 text-slate-700 border-slate-200'}"><div class="arabic-text text-base font-bold">${d.labelAr}</div><div class="text-[10px] font-semibold">${d.labelMs}</div></button>`).join('')}
+            </div>
+            <div class="bg-gradient-to-br from-emerald-900 to-emerald-800 text-white rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-extrabold uppercase text-amber-300">Ayat Kontekstual</span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="toggleAudioSpeed()" class="bg-white/10 text-emerald-100 text-[10px] font-bold px-2 py-1 rounded-full">${appState.audioSpeed === 0.9 ? '1.0x' : '0.75x'}</button>
+                  <button onclick="speakArabic('${conj.sentenceFull}', this, 'sentence')" class="bg-amber-400 text-emerald-950 text-[11px] font-extrabold px-3 py-1 rounded-full">🔊 Dengar</button>
+                </div>
+              </div>
+              <div>${renderAudioStatusBadge()}</div>
+              <div class="arabic-display text-2xl font-bold text-right text-white py-1 flex flex-wrap justify-start gap-x-2" dir="rtl">
+                ${words.map((w, idx) => `<span class="px-1 rounded transition ${isSentenceActive && appState.highlightedWordIndex === idx ? 'bg-amber-400 text-emerald-950' : ''}">${w}</span>`).join('')}
+              </div>
+              <div class="pt-2 border-t border-white/15"><div class="text-xs text-amber-200 italic">${conj.translit}</div><div class="text-xs font-bold text-white">"${conj.ms}"</div></div>
+            </div>
+          </div>
+          <button onclick="navigateTo('quiz')" class="w-full bg-amber-500 text-emerald-950 font-extrabold py-3.5 rounded-2xl shadow-md text-xs">Uji Kefahaman di Latihan Susun Ayat ➔</button>
+        </div>`;
+    }
+
+    function renderQuizScreen() {
+      const q = QUIZ_QUESTIONS[appState.quizIndex % QUIZ_QUESTIONS.length];
+      return `
+        <div class="bg-emerald-900 text-white px-5 pt-5 pb-5 rounded-b-3xl shadow-md">
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-amber-300">Latihan Anti Blank</span><span class="text-xs bg-white/15 px-2.5 py-0.5 rounded-full">Soalan ${(appState.quizIndex % QUIZ_QUESTIONS.length) + 1} / ${QUIZ_QUESTIONS.length}</span></div>
+          <h2 class="text-base font-extrabold mt-1">Susun Ayat Bahasa Arab</h2>
+        </div>
+        <div class="p-4 space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+            <span class="text-[10px] font-bold uppercase text-slate-400">Terjemahkan ke Bahasa Arab:</span>
+            <div class="text-base font-extrabold text-slate-900 mt-1">"${q.promptMs}"</div>
+            <div class="mt-2.5 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-[11px] text-amber-900">💡 <b>Tip:</b> ${q.hint}</div>
+          </div>
+          <div class="bg-slate-100 border-2 border-dashed rounded-2xl p-3.5 min-h-[84px] flex flex-wrap gap-2" dir="rtl">
+            ${appState.quizSelectedTokens.length === 0 ? '<span class="text-xs text-slate-400 font-sans w-full text-center" dir="ltr">Ketik potongan kata di bawah untuk menyusun ayat...</span>'
+              : appState.quizSelectedTokens.map((tok, idx) => `<button onclick="removeQuizToken(${idx})" class="arabic-text bg-emerald-800 text-white text-lg font-bold px-3.5 py-1.5 rounded-xl">${tok.word}</button>`).join('')}
+          </div>
+          <div class="flex flex-wrap justify-center gap-2.5" dir="rtl">
+            ${appState.quizShuffledPool.map(item => `<button onclick="pickQuizToken(${item.id})" ${item.used || appState.quizChecked ? 'disabled' : ''} class="arabic-text text-lg font-bold px-4 py-2 rounded-xl border ${item.used ? 'bg-slate-200 text-slate-400 opacity-40' : 'bg-white text-slate-800 border-slate-300'}">${item.word}</button>`).join('')}
+          </div>
+          ${appState.quizChecked ? `<div class="rounded-2xl p-4 border ${appState.quizIsCorrect ? 'bg-emerald-50 border-emerald-300' : 'bg-red-50 border-red-300'} space-y-2"><div class="flex items-center justify-between"><span class="font-extrabold text-sm">${appState.quizIsCorrect ? '🎉 MasyaAllah, Tepat! (+25 XP)' : '⚠️ Kurang Tepat'}</span><button onclick="speakArabic('${q.tokens.join(' ')}', this, 'quiz')" class="text-xs font-bold bg-white px-2.5 py-1 rounded-full border">🔊 Dengar</button></div><div class="arabic-text text-xl font-bold text-right" dir="rtl">${q.tokens.join(' ')}</div><div class="text-xs italic opacity-80">${q.translit}</div></div>` : ''}
+          <div class="flex gap-2.5">
+            ${!appState.quizChecked ? `<button onclick="resetCurrentQuiz()" class="px-4 py-3 rounded-2xl border border-slate-300 bg-white text-xs font-bold text-slate-600">Ulang</button><button onclick="checkQuizAnswer()" ${appState.quizSelectedTokens.length === 0 ? 'disabled' : ''} class="flex-1 py-3 rounded-2xl font-extrabold text-xs text-white ${appState.quizSelectedTokens.length === 0 ? 'bg-slate-300' : 'bg-emerald-700'}">Semak Jawapan</button>`
+              : `<button onclick="nextQuizQuestion()" class="w-full py-3.5 rounded-2xl font-extrabold text-xs bg-amber-500 text-emerald-950">Soalan Seterusnya ➔</button>`}
+          </div>
+        </div>`;
+    }
+
+    function pickQuizToken(id) { if (appState.quizChecked) return; const it = appState.quizShuffledPool.find(p => p.id === id); if (!it || it.used) return; it.used = true; appState.quizSelectedTokens.push(it); renderApp(); }
+    function removeQuizToken(idx) { if (appState.quizChecked) return; const rem = appState.quizSelectedTokens.splice(idx, 1)[0]; const it = appState.quizShuffledPool.find(p => p.id === rem.id); if (it) it.used = false; renderApp(); }
+    function resetCurrentQuiz() { appState.quizSelectedTokens = []; appState.quizShuffledPool.forEach(p => p.used = false); appState.quizChecked = false; renderApp(); }
+    function checkQuizAnswer() {
+      const q = QUIZ_QUESTIONS[appState.quizIndex % QUIZ_QUESTIONS.length];
+      appState.quizChecked = true;
+      appState.quizIsCorrect = (appState.quizSelectedTokens.map(t => t.word).join(' ') === q.tokens.join(' '));
+      if (appState.quizIsCorrect) { appState.xp += 25; appState.dailyGoalDone = Math.min(appState.dailyGoalTotal, appState.dailyGoalDone + 1); speakArabic(q.tokens.join(' ')); }
+      renderApp();
+    }
+    function nextQuizQuestion() { appState.quizIndex += 1; initQuizQuestion(appState.quizIndex); renderApp(); }
+
+    function renderDictionaryScreen() {
+      const q = appState.searchQuery.toLowerCase().trim();
+      const filtered = VOCAB_DATA.filter(v => v.meaning.toLowerCase().includes(q) || v.transliteration.toLowerCase().includes(q) || v.arabicPlain.includes(q));
+      return `
+        <div class="bg-emerald-900 text-white px-5 pt-5 pb-5 rounded-b-3xl shadow-md">
+          <h2 class="text-base font-extrabold">Kamus Kosakata &amp; Huruf Jar</h2>
+          <input type="text" value="${appState.searchQuery}" oninput="appState.searchQuery=this.value; renderApp();" placeholder="Cari maksud (cth: mencari, pergi, suka)..." class="mt-3 w-full bg-white text-slate-800 text-xs font-medium px-4 py-2.5 rounded-xl focus:outline-none" />
+        </div>
+        <div class="p-4 space-y-2.5">
+          ${filtered.map(item => `<div onclick="navigateTo('detail', '${item.id}')" class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer"><div><div class="font-extrabold text-sm text-slate-900">${item.meaning} <span class="text-xs font-normal text-slate-400">(${item.transliteration})</span></div><div class="text-[11px] text-emerald-700 font-semibold mt-0.5">Gandingan wajib: <span class="arabic-text font-bold text-sm">${item.particleFull}</span> (${item.particleMeaning})</div></div><div class="arabic-display text-2xl font-bold text-emerald-950 bg-slate-50 px-3 py-1.5 rounded-xl">${appState.showHarakat ? item.arabicFull : item.arabicPlain}</div></div>`).join('')}
+        </div>`;
+    }
+
+    function renderProScreen() {
+      const isYearly = appState.selectedPlan === 'yearly';
+      return `
+        <div class="bg-islamic-pattern text-white px-5 pt-5 pb-6 rounded-b-3xl shadow-md text-center">
+          <div class="inline-block bg-amber-400 text-emerald-950 text-[10px] font-extrabold px-3 py-1 rounded-full uppercase mb-2">${appState.isPro ? 'AKAUN PRO AKTIF' : 'KALAMPRO PREMIUM'}</div>
+          <h2 class="text-lg font-extrabold">Buka 400+ Kosakata &amp; 800+ Ayat</h2>
+          <p class="text-xs text-emerald-100 mt-1">Percubaan percuma 7 hari • Batal bila-bila masa di Google Play.</p>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="appState.selectedPlan='monthly'; renderApp();" class="p-3.5 rounded-2xl border-2 text-left ${!isYearly ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white'}"><div class="text-xs font-bold text-slate-600">Bulanan</div><div class="text-base font-extrabold text-emerald-800 mt-1">RM 4.90</div><div class="text-[11px] text-slate-500">/bulan</div></button>
+            <button onclick="appState.selectedPlan='yearly'; renderApp();" class="p-3.5 rounded-2xl border-2 text-left ${isYearly ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white'}"><div class="text-xs font-bold text-slate-600">Tahunan</div><div class="text-base font-extrabold text-emerald-800 mt-1">RM 29.90</div><div class="text-[11px] text-slate-500">/tahun</div></button>
+          </div>
+          ${appState.isPro ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center"><div class="font-extrabold text-emerald-900 text-sm">Semua 25 Kosakata Prototaip Terbuka! ✨</div><button onclick="resetDemoState()" class="mt-2 text-xs text-amber-700 underline">Kembali ke Mod Percuma</button></div>`
+            : `<button onclick="openGPlayModal()" class="w-full bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg text-sm">Mula Percubaan Percuma 7 Hari</button>`}
+        </div>`;
+    }
+
+    function openGPlayModal() {
+      const isYearly = appState.selectedPlan === 'yearly';
+      document.getElementById('gplay-plan-title').textContent = isYearly ? 'KalamPro Tahunan (400+ Kosakata)' : 'KalamPro Bulanan (400+ Kosakata)';
+      document.getElementById('gplay-price').textContent = isYearly ? 'RM 29.90' : 'RM 4.90';
+      document.getElementById('gplay-period').textContent = isYearly ? '/tahun' : '/bulan';
+      document.getElementById('gplay-next-charge').textContent = isYearly ? 'RM 29.90/tahun' : 'RM 4.90/bulan';
+      document.getElementById('gplay-modal').classList.remove('hidden');
+    }
+    function closeGPlayModal() { document.getElementById('gplay-modal').classList.add('hidden'); }
+    function selectPaymentMethod(m) {
+      appState.selectedPayment = m;
+      document.getElementById('selected-pay-label').textContent = m;
+      document.querySelectorAll('.pay-method-btn').forEach(btn => {
+        const active = btn.id === 'pay-' + m;
+        btn.className = `pay-method-btn rounded-xl p-2 flex flex-col items-center justify-center gap-1 transition ${active ? 'border-2 border-emerald-600 bg-emerald-50/70' : 'border border-slate-200 bg-white'}`;
+      });
+    }
+    function completeGPlayPurchase() {
+      const btn = document.getElementById('gplay-confirm-btn');
+      btn.innerHTML = `<span class="animate-pulse">Memproses Google Play Billing...</span>`;
+      btn.disabled = true;
+      setTimeout(() => {
+        appState.isPro = true; btn.disabled = false;
+        btn.innerHTML = `<span>Langgan dengan <span id="selected-pay-label">${appState.selectedPayment}</span></span>`;
+        closeGPlayModal(); updateBottomNavUI('pro');
+        showToast('🎉', 'Berjaya! Semua bahan PRO telah dibuka.'); renderApp();
+      }, 900);
+    }
+    function resetDemoState() { appState.isPro = false; appState.currentTab = 'home'; updateBottomNavUI('home'); renderApp(); showToast('🔄', 'Demo ditetapkan semula ke Mod Percuma.'); }
+    function renderKosakata() { window.__KOSAKATA_LOADED__ = true; }
+    window.addEventListener('DOMContentLoaded', () => { updateBottomNavUI('home'); renderApp(); });
+  </script>
+</body>
+</html>
