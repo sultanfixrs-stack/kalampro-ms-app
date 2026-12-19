@@ -2,6 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
+def storeFilePath = System.getenv("KEYSTORE_FILE")
+def storePass     = System.getenv("KEYSTORE_STORE_PASSWORD")
+def keyAliasName  = System.getenv("KEYSTORE_KEY_ALIAS")
+def keyPass       = System.getenv("KEYSTORE_KEY_PASSWORD")
+def hasReleaseKey = storeFilePath && storePass && keyAliasName && keyPass
+
 android {
     namespace 'com.kalampro.ms'
     compileSdk 35
@@ -14,10 +20,24 @@ android {
         versionName "1.0.0"
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(storeFilePath)
+                storePassword storePass
+                keyAlias keyAliasName
+                keyPassword keyPass
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasReleaseKey) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 

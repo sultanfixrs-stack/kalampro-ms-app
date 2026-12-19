@@ -18,10 +18,22 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Decode signing keystore (if configured)
+        if: env.KEYSTORE_BASE64 != '' && env.KEYSTORE_STORE_PASSWORD != '' && env.KEYSTORE_KEY_ALIAS != '' && env.KEYSTORE_KEY_PASSWORD != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+          echo "KEYSTORE_FILE=$(pwd)/release.jks" >> $GITHUB_ENV
+
       - name: Grant execute permission
         run: chmod +x gradlew
 
       - name: Build release bundle
+        env:
+          KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
+          KEYSTORE_KEY_ALIAS: ${{ secrets.KEYSTORE_KEY_ALIAS }}
+          KEYSTORE_KEY_PASSWORD: ${{ secrets.KEYSTORE_KEY_PASSWORD }}
         run: ./gradlew bundleRelease
 
       - name: Upload AAB
